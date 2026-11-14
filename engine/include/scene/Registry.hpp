@@ -51,6 +51,6 @@ public:
 
 };
 
-#include "ecs/Registry.inl"
+#include "Registry.inl"
 
 extern std::shared_ptr<Registry> g_Registry;

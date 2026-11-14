@@ -1,4 +1,4 @@
-#include "scene/Registry.hpp"
+#include "Registry.hpp"
 #include "core/Helpers.hpp"
 #include "core/Log.hpp"
 

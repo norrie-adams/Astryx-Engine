@@ -54,7 +54,8 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/stb_implementation.cpp
 )
 
-add_library(Engine STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})
+add_library(Engine STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES}
+    src/memory/ArenaAllocator.cpp)
 
 target_include_directories(Engine
     PUBLIC
