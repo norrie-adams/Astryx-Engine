@@ -39,7 +39,7 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Input.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ecs/System.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/Arena.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/Arena.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Camera.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/RenderSystem.cpp

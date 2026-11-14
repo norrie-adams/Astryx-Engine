@@ -130,6 +130,7 @@ bool Application::init()
     }
 
     glfwMakeContextCurrent(m_Window);
+    glfwSwapInterval(0);
 
     // GLAD init
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
