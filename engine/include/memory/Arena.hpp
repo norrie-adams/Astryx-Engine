@@ -8,5 +8,5 @@ class Arena {
         std::size_t m_Capacity;
     public:
         explicit Arena(std::size_t size) : m_Buffer(static_cast<std::byte*>(::operator new(size))), m_Capacity(size), m_Offset(0) {};
-        void* allocate(std::size_t size);
+        void* allocate(std::size_t size, std::size_t alignment);
 };  
