@@ -2,6 +2,7 @@
 #include "memory/Arena.hpp"
 #include <cstdint>
 #include <vector>
+#include <memory>
 
 using ArenaID = uint32_t;
 
@@ -13,7 +14,7 @@ enum class ArenaLifetime {
 
 struct ArenaInfo {
     ArenaID id;
-    Arena* arena;
+    std::unique_ptr<Arena> arena;
     ArenaLifetime lifetime;
 };
 
@@ -21,8 +22,10 @@ class ArenaAllocator {
     public:
         ArenaAllocator() = default;
         ~ArenaAllocator() = default;
-        void createArena(std::size_t size, ArenaLifetime lifetime);
-        void resetArena();
+        ArenaID createArena(std::size_t size, ArenaLifetime lifetime);
+        void resetArena(ArenaID id);
     private:
-        std::vector<Arena> m_Arenas;
+        ArenaID arenaID = 0;
+        std::vector<ArenaInfo> m_Arenas;
+        std::vector<ArenaID> m_arenaIDs;
 };
