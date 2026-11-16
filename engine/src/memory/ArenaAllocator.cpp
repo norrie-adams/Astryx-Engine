@@ -20,4 +20,12 @@ ArenaID ArenaAllocator::createArena(std::size_t size, ArenaLifetime lifetime) {
 
 void ArenaAllocator::resetArena(ArenaID id) {
     m_Arenas[id].arena->reset();
-};
+}
+
+void ArenaAllocator::resetByLifetime(ArenaLifetime lifetime) {
+    for (auto& info : m_Arenas) {
+        if (info.arena && info.lifetime == lifetime) {
+            info.arena->reset();
+        }
+    }
+}

@@ -24,6 +24,7 @@ class ArenaAllocator {
         ~ArenaAllocator() = default;
         ArenaID createArena(std::size_t size, ArenaLifetime lifetime);
         void resetArena(ArenaID id);
+        void resetByLifetime(ArenaLifetime lifetime);
     private:
         ArenaID arenaID = 0;
         std::vector<ArenaInfo> m_Arenas;
