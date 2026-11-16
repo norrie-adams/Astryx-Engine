@@ -4,6 +4,7 @@
 #include "scene/Registry.hpp"
 #include "ecs/components/Components.hpp"
 #include "stats/renderer/RendererStats.hpp"
+#include "core/Application.hpp"
 #include "glad/glad.h"
 #include "core/Log.hpp"
 #include <string>
@@ -12,7 +13,7 @@
 void UIManager::drawDebugPanel() {
     float padding = 10.0f; // Distance from the screen edges
     ImGui::SetNextWindowPos(ImVec2(padding, padding), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(340, 140), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(340, 180), ImGuiCond_Always);
 
     ImGui::Begin("Astryx Engine Debug Panel");
         
@@ -52,6 +53,11 @@ void UIManager::drawDebugPanel() {
             .textureFilePath = std::string("assets/textures/checkerboard.jpg")
         });
     };
+
+    if(ImGui::Button("Shutdown")) {
+        Log::Info("Shutting down engine...");
+        Application::shutdown();
+    }
 
     ImGui::End();
 }

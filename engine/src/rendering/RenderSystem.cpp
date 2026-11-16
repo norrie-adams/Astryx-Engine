@@ -14,32 +14,30 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeight) {    
+void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeight) {
+    rendererStats.drawCalls = 0;    
     //  ------- PASS 1 ------- 
     std::vector<Entity> lights = System::matchEntites<Light>();
     auto& lightPool = m_Registry->getPool<Light>();
-    uint32_t lightIndex = 0;
-    bool mainLightExists = false;
+    bool mainLightExists = !lights.empty();
 
     // Lights
-    if (!lights.empty()) {
-        // Just uses 1 main light for now
-        Light& light = lightPool.m_componentData[lightIndex];
-        mainLightExists = true;
-
-        Light shadowLight;
-        shadowLight.position = light.position;
-        shadowLight.color = light.color;
-        shadowLight.direction = light.direction;
-        shadowLight.intensity = light.intensity;
-
-        m_Renderer.BeginShadowPass(shadowLight, (*m_shadowShader));
+    Light activeLight;
+    if (mainLightExists) {
+        uint32_t lightIndex = lightPool.m_denseIndexIDs[lights[0]];
+        activeLight = lightPool.m_componentData[lightIndex];
+    } else {
+        activeLight.position = glm::vec3(5.0f, 10.0f, 5.0f);
+        activeLight.color = glm::vec3(1.0f, 1.0f, 1.0f);
+        activeLight.direction = glm::vec3(-0.2f, -1.0f, -0.3f);
+        activeLight.intensity = 1.0f;
     }
 
     std::vector<Entity> drawnEntites = System::matchEntites<Transform, MeshRenderer>();
-
     auto& meshRendererPool = m_Registry->getPool<MeshRenderer>();
     auto& transformPool = m_Registry->getPool<Transform>();
+
+    m_Renderer.BeginShadowPass(activeLight, (*m_shadowShader));
 
     for (Entity entity : drawnEntites) {
         // Get data
@@ -61,18 +59,20 @@ void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeigh
         m_Renderer.SubmitShadow(shadowParameters);
     }
 
-    if (mainLightExists) {
-        m_Renderer.EndShadowPass();
-    }
+    m_Renderer.EndShadowPass();
 
     // ----- PASS 2 -----
     m_Renderer.BeginScenePass((*m_sceneShader), screenWidth, screenHeight);
+
+    // View and Projection Matrices
+    glm::mat4 view = m_Camera.getViewMatrix(); // View transform (camera space)
+    glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f); // Perspective projection
+    glm::vec3 camPos = m_Camera.getPosition();                        // ^ aspect ratio calculation ^
 
     // Textures
     auto& texturePool = m_Registry->getPool<TextureComponent>();
 
     for (Entity entity : drawnEntites) {
-        rendererStats.drawCalls = 0;
         Renderer::MainPassParameters sceneParameters;
 
         // Gets pools and checks if texture exists
@@ -93,30 +93,13 @@ void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeigh
         assetHash assetKey = m_AssetManager.registerModel(meshRenderer.modelFilePath);
         Mesh* mesh = m_AssetManager.getMesh(assetKey);
 
-        // View and Projection Matrices
-        glm::mat4 view = m_Camera.getViewMatrix(); // View transform (camera space)
-        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f); // Perspective projection
-        glm::vec3 camPos = m_Camera.getPosition();                        // ^ aspect ratio calculation ^
-
         sceneParameters.mesh = mesh;
         sceneParameters.shader = m_sceneShader.get();
         sceneParameters.model = transform.getModelMatrix();
         sceneParameters.view = view;
         sceneParameters.projection = projection;
         sceneParameters.viewPos = camPos;
-
-        if (mainLightExists) {
-            Light& light = lightPool.m_componentData[lightIndex];
-            sceneParameters.light.position = light.position;
-            sceneParameters.light.color = light.color;
-            sceneParameters.light.direction = light.direction;
-            sceneParameters.light.intensity = light.intensity;
-        } else {
-                sceneParameters.light.position = glm::vec3(5.0f, 10.0f, 5.0f);
-                sceneParameters.light.color = glm::vec3(1.0f, 1.0f, 1.0f);      
-                sceneParameters.light.direction = glm::vec3(-0.2f, -1.0f, -0.3f); 
-                sceneParameters.light.intensity = 1.0f;
-        };
+        sceneParameters.light = activeLight;
 
         m_Renderer.Submit(sceneParameters);
     }

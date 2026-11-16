@@ -25,15 +25,17 @@ public:
     void mouse_callback(GLFWwindow *window, double xposIn, double yposIn);
     bool init();
     void run();
+    static void shutdown();
     std::shared_ptr<Registry> getRegistry() const { return g_Registry; }
     void toggleInputMode(GLFWwindow* window);
 
 private:
     void renderUI();
 
-    GLFWwindow *m_Window = nullptr;
+    inline static GLFWwindow *s_Window = nullptr;
     const unsigned int m_Width = 800;
     const unsigned int m_Height = 600;
+    inline static bool s_isShutDown = false;
 
     std::unique_ptr<Camera> g_Camera;
     std::unique_ptr<UIManager> m_uiManager;

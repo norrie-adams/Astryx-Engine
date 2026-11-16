@@ -22,24 +22,34 @@ SparseSet<T>& Registry::getPool() {
 
 template <typename T> 
 void Registry::addComponent(Entity ent, T component) {
-    Log::Info("Added Component: ", getStructName<T>(), " to Entity: ", ent);
     // Entity Masks
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
     if (ent >= m_EntityMasks.size()) { // simple resize check
         m_EntityMasks.resize(ent + 1);
     }
+
+    if (m_EntityMasks[ent].test(componentID)) {
+        Log::Warn("Already added component: ", getStructName<T>(), "to entity: ", ent, ". Will not be readded.");
+        return;
+    }    
     m_EntityMasks[ent].set(componentID);
 
     // Component Pools
     auto& pool = getPool<T>();
-    pool.insert(ent, component);
+    pool.insert(ent, std::move(component));
+    Log::Info("Added Component: ", getStructName<T>(), " to Entity: ", ent);
 }
 
 template <typename T>
 void Registry::removeComponent(Entity ent) {
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
-    auto& pool = getPool<T>();
-    pool.remove(ent);
+    if (ent < m_EntityMasks.size() && m_EntityMasks[ent].test(componentID)) {
+        m_EntityMasks[ent].reset(componentID);
+        auto& pool = getPool<T>();
+        pool.remove(ent);
+    } else {
+        Log::Warn("Tried to remove missing component: ", getStructName<T>(), " from Entity: ", ent);
+    }
 }
 
 // helper function

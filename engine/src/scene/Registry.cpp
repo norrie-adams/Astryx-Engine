@@ -12,6 +12,7 @@ Entity Registry::createEntity() {
     Log::Info("YES HI ITS ME! YOU actually created something so this works!");
     if (m_reusedEntities.size() != 0) {
         Entity id = m_reusedEntities.front();
+        m_reusedEntities.pop();
         return id;
     }
     Entity id = m_EntityCounter;
