@@ -35,4 +35,4 @@ See docs/BUILDING.md for build requriements.
 
 ### AI Assistance
 
-As you can see in the "Contributors" tab, it lists Copilot as a contributor. If you would like to see any work it actually did for me, please check the commit history, and look for "co-authored by copilot". It does nothing more then the repeative tasks I couldn't be bothered to do.
+As you can see in the "Contributors" tab, it lists Copilot as a contributor. If you would like to see any work it actually did for me, please check the commit history, and look for "co-authored by copilot". It does nothing more then the repetitive boilerplate tasks.
