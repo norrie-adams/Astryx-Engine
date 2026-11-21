@@ -12,9 +12,11 @@
 #include "rendering/Renderer.hpp"
 #include "rendering/RenderSystem.hpp"
 #include "ui/UIManager.hpp"
+#include "Settings.hpp"
 
 // Standard Library
 #include <memory>
+#include <cstdint>
 
 class Application
 {
@@ -28,6 +30,8 @@ public:
     static void shutdown();
     std::shared_ptr<Registry> getRegistry() const { return g_Registry; }
     void toggleInputMode(GLFWwindow* window);
+    PerformanceLevel GetPerformanceLevel() const { return m_performanceLevel; }
+    void SetPerformanceLevel(PerformanceLevel level) { m_performanceLevel = level; }
 
 private:
     void renderUI();
@@ -44,6 +48,8 @@ private:
 
     int m_FramebufferWidth = 800;
     int m_FramebufferHeight = 600;
+
+    PerformanceLevel m_performanceLevel;
 
     // Timing
     float m_LastFrame = 0.0f;

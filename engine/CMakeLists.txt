@@ -10,6 +10,8 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Application.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Input.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Log.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Helpers.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Settings.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/Component.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/Entity.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/System.hpp
