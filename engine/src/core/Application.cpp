@@ -24,6 +24,7 @@
 #include "asset/ModelLoader.hpp"
 #include "core/Input.hpp"
 #include "core/Log.hpp"
+#include "core/Settings.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/Renderer.hpp"
 #include "imgui.h"
@@ -155,6 +156,8 @@ bool Application::init()
     g_Camera = std::make_unique<Camera>();
     glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
+	PerformanceLevel level = DefaultPerformanceLevel;
+
     Input::init(s_Window);
     
     // Sets keybinds since ImGui doesn't do it for us
@@ -186,7 +189,7 @@ bool Application::init()
     glViewport(0, 0, 800, 600);
     m_Renderer.Init();
     m_uiManager = std::make_unique<UIManager>(g_Registry);
-    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera);
+    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator);
     g_AssetManager->init(g_Registry);  
 
     return true;

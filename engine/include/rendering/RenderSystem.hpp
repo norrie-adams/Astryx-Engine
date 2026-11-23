@@ -5,6 +5,8 @@
 #include "Camera.hpp"
 #include "Shader.hpp"
 #include "Renderer.hpp"
+#include "core/Settings.hpp"
+#include "memory/ArenaAllocator.hpp"
 #include <memory>
 
 class RenderSystem : System { 
@@ -15,10 +17,18 @@ private:
     std::unique_ptr<Shader> m_sceneShader;
 
 public:
-    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera)
-        : System(registry), m_AssetManager(assetManager), m_Camera(camera) {
-        m_sceneShader = std::make_unique<Shader>("assets/shaders/main.vert", "assets/shaders/main.frag");
-        m_shadowShader = std::make_unique<Shader>("assets/shaders/shadow_map.vert", "assets/shaders/shadow_map.frag");
+    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera, PerformanceLevel level, ArenaAllocator& allocator) 
+        : System(registry, allocator), m_AssetManager(assetManager), m_Camera(camera) {
+            m_sceneShader = std::make_unique<Shader>("assets/shaders/main.vert", "assets/shaders/main.frag");
+            m_shadowShader = std::make_unique<Shader>("assets/shaders/shadow_map.vert", "assets/shaders/shadow_map.frag");
+            switch (level) {
+                case PerformanceLevel::Low:
+                    m_Allocator.createArena(16ULL * 1024 * 1024, ArenaLifetime::Frame); // 16mb, 256b alignment
+                    break;
+                case PerformanceLevel::Medium:
+                    m_Allocator.createArena(32ULL * 1024 * 1024, ArenaLifetime::Frame); // 32mb, 256b alignment
+                    break;
+            }
     };
     void render(Renderer& m_Renderer, int screenWidth, int screenHeight);
 

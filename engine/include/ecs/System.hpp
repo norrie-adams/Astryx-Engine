@@ -1,6 +1,7 @@
 #pragma once
 #include "scene/Registry.hpp"
 #include "Component.hpp"
+#include "memory/ArenaAllocator.hpp"
 #include <bitset>
 #include <iostream>
 #include <algorithm>
@@ -11,9 +12,10 @@ using SystemMask = std::bitset<256>;
 class System {
 protected:
     std::shared_ptr<Registry> m_Registry;
+    ArenaAllocator& m_Allocator;
 
 public:
-    System(std::shared_ptr<Registry> registry) : m_Registry(registry) {};
+    System(std::shared_ptr<Registry> registry, ArenaAllocator& allocator) : m_Registry(registry), m_Allocator(allocator) {};
     virtual ~System() = default;
     void execute();
 

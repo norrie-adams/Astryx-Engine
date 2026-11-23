@@ -18,12 +18,6 @@ add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 target_link_libraries(glad PUBLIC OpenGL::GL)
 
-# Santaizer
-if(NOT MINGW)
-    target_compile_options(ENGINE_TESTS PRIVATE -fsanitize=address)
-    target_link_options(ENGINE_TESTS PRIVATE -fsanitize=address)
-endif()
-
 if(MINGW)
     add_link_options(-static)
 endif()

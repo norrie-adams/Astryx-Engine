@@ -3,7 +3,7 @@
 
 enum class PerformanceLevel : uint8_t {
     Low,
-    Medium = 0,
+    Medium,
     High,
     Ultra
 };

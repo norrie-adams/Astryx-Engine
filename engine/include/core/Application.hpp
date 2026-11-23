@@ -45,6 +45,7 @@ private:
     std::unique_ptr<UIManager> m_uiManager;
     std::unique_ptr<RenderSystem> m_renderSystem;
     Renderer m_Renderer;
+	ArenaAllocator m_ArenaAllocator;
 
     int m_FramebufferWidth = 800;
     int m_FramebufferHeight = 600;
