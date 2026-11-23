@@ -18,6 +18,11 @@ ArenaID ArenaAllocator::createArena(std::size_t size, ArenaLifetime lifetime) {
     return id;
 }
 
+void ArenaAllocator::push_back(std::size_t size, std::size_t alignment, ArenaID id) {
+    m_Arenas[id].arena->allocate(size, alignment);
+    Log::Info("Allocated ", size, "bytes to Arena ", id);
+}
+
 void ArenaAllocator::resetArena(ArenaID id) {
     m_Arenas[id].arena->reset();
 }

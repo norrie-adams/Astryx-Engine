@@ -30,8 +30,8 @@ public:
     static void shutdown();
     std::shared_ptr<Registry> getRegistry() const { return g_Registry; }
     void toggleInputMode(GLFWwindow* window);
-    PerformanceLevel GetPerformanceLevel() const { return m_performanceLevel; }
-    void SetPerformanceLevel(PerformanceLevel level) { m_performanceLevel = level; }
+    PerformanceLevel getPerformanceLevel() const { return m_performanceLevel; }
+    void setPerformanceLevel(PerformanceLevel level) { m_performanceLevel = level; }
 
 private:
     void renderUI();

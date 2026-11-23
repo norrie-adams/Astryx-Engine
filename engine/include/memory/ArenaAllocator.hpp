@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include <memory>
+#include <utility>
 
 using ArenaID = uint32_t;
 
@@ -25,8 +26,8 @@ class ArenaAllocator {
         ArenaID createArena(std::size_t size, ArenaLifetime lifetime);
         void resetArena(ArenaID id);
         void resetByLifetime(ArenaLifetime lifetime);
+        void push_back(std::size_t size, std::size_t alignment, ArenaID id);
     private:
         ArenaID arenaID = 0;
-        std::vector<ArenaInfo> m_Arenas;
-        std::vector<ArenaID> m_arenaIDs;
+        std::vector<ArenaInfo> m_Arenas; // Index = arenaID, Value = ArenaInfo struct
 };
