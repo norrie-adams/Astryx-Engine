@@ -27,7 +27,7 @@ class ArenaAllocator {
         void resetArena(ArenaID id);
         void resetByLifetime(ArenaLifetime lifetime);
         void push_back(std::size_t size, std::size_t alignment, ArenaID id);
+        std::vector<ArenaInfo> m_Arenas; // Index = arenaID, Value = ArenaInfo struct
     private:
         ArenaID arenaID = 0;
-        std::vector<ArenaInfo> m_Arenas; // Index = arenaID, Value = ArenaInfo struct
 };

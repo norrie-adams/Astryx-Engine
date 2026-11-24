@@ -15,30 +15,14 @@ protected:
     ArenaAllocator& m_Allocator;
 
 public:
-    System(std::shared_ptr<Registry> registry, ArenaAllocator& allocator, PerformanceLevel level) : m_Registry(registry), m_Allocator(allocator) {
-        switch (level) {
-            case PerformanceLevel::Low:
-                m_Allocator.createArena(16ULL * 1024 * 1024, ArenaLifetime::Frame); // 16mb, 256b alignment
-                break;
-            case PerformanceLevel::Medium:
-                m_Allocator.createArena(32ULL * 1024 * 1024, ArenaLifetime::Frame); // 32mb, 256b alignment
-                break;                
-            case PerformanceLevel::High:
-                m_Allocator.createArena(64ULL * 1024 * 1024, ArenaLifetime::Frame); // 64mb, 256b alignment
-                break;
-            case PerformanceLevel::Ultra:
-                m_Allocator.createArena(128ULL * 1024  * 1024, ArenaLifetime::Frame); // 128mb, 256b aligment
-                break;
-            }
-    };
+    System(std::shared_ptr<Registry> registry, ArenaAllocator& allocator, PerformanceLevel level, uint32_t maxEntites) 
+        : m_Registry(registry), m_Allocator(allocator) {};
     virtual ~System() = default;
     void execute();
 
     // Put here because of weird compiler errors, may be moved back later
     template <typename... Args>
-    std::vector<Entity> matchEntites() {
-        std::vector<Entity> m_matchingEntites;
-
+    void matchEntites(ArenaID id) {
         // Generates target mask
         SystemMask targetMask;
         (targetMask.set(ComponentIDGenerator::getComponentID<Args>()), ...);
@@ -56,11 +40,10 @@ public:
         const std::vector<Entity>& targetEntites = smallestPool->getEntites();
         for (Entity entity : targetEntites) {
             if ((m_Registry->m_EntityMasks[entity] & targetMask) == targetMask) {
-                m_matchingEntites.push_back(entity);
+                m_Allocator.push_back(sizeof(entity), alignof(entity), id);
             }
         }
-            return m_matchingEntites;
-        }
+    }
 };
 
 #include "System.inl"

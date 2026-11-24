@@ -189,7 +189,7 @@ bool Application::init()
     glViewport(0, 0, 800, 600);
     m_Renderer.Init();
     m_uiManager = std::make_unique<UIManager>(g_Registry);
-    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator);
+    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator, maxEntites);
     g_AssetManager->init(g_Registry);  
 
     return true;

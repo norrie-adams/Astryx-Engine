@@ -12,7 +12,15 @@ class Arena {
         ~Arena() { ::operator delete(m_Buffer); };
         void* allocate(std::size_t size, std::size_t alignment);
         void reset() { m_Offset=0; }
-        
+
+        // Helpers
+        std::byte* data() { return m_Buffer; }
+        std::size_t size() const { return m_Offset; }
+        template <typename T> 
+        T& get(std::size_t index) {
+            return reinterpret_cast<T*>(m_Buffer)[index];
+        }
+
         // Non-copyable, non-moveable
         Arena(const Arena&) = delete; 
         Arena& operator=(const Arena&) = delete;
