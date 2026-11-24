@@ -40,6 +40,7 @@ private:
     const unsigned int m_Width = 800;
     const unsigned int m_Height = 600;
     inline static bool s_isShutDown = false;
+    uint32_t maxEntites;
 
     std::unique_ptr<Camera> g_Camera;
     std::unique_ptr<UIManager> m_uiManager;

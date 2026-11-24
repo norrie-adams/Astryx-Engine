@@ -15,4 +15,11 @@ void* Arena::allocate(std::size_t size, std::size_t alignment) {
     // Offset formula (1000 byte buffer example) = 1008 (alignment) - 1000 (buffer) + 4 (size) = 1004 -> new address
     m_Offset = static_cast<std::byte*>(alignedPtr) - m_Buffer + size;
     return alignedPtr;
-};
+}
+
+bool Arena::empty() {
+    if (m_Offset == 0) {
+        return true;
+    }
+    return false;
+}

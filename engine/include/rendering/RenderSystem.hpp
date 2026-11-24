@@ -18,7 +18,7 @@ private:
 
 public:
     ArenaID m_renderEntitesStorageID;
-    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera, PerformanceLevel level, ArenaAllocator& allocator, uint32_t maxEntites) 
-        : System(registry, allocator, level, maxEntites), m_AssetManager(assetManager), m_Camera(camera) {};
+    ArenaID m_lightEntitesStorageID;
+    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera, PerformanceLevel level, ArenaAllocator& allocator, uint32_t maxEntites);
     void render(Renderer& m_Renderer, int screenWidth, int screenHeight);
 };

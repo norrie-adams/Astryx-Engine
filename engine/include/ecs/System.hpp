@@ -2,6 +2,7 @@
 #include "scene/Registry.hpp"
 #include "Component.hpp"
 #include "memory/ArenaAllocator.hpp"
+#include "core/Settings.hpp"
 #include <bitset>
 #include <iostream>
 #include <algorithm>

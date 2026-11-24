@@ -34,20 +34,22 @@ RenderSystem::RenderSystem(std::shared_ptr<Registry> registry, AssetManager& ass
                 break;
         }
     // Matching entites storage
-    m_renderEntitesStorageID = m_Allocator.createArena(sizeof(maxEntites), ArenaLifetime::Frame);
+    m_renderEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Frame);
+    // Lights storage   
+    m_lightEntitesStorageID = m_Allocator.createArena(sizeof(Light) * 10, ArenaLifetime::Frame);
 };
 
 void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeight) {
     rendererStats.drawCalls = 0;    
     //  ------- PASS 1 ------- 
-    System::matchEntites<Light>(m_renderEntitesStorageID);
+    System::matchEntites<Light>(m_lightEntitesStorageID);
     auto& lightPool = m_Registry->getPool<Light>();
-    bool mainLightExists = !lights.empty();
+    bool mainLightExists = !m_Allocator.m_Arenas[m_lightEntitesStorageID].arena->empty();
 
     // Lights
     Light activeLight;
     if (mainLightExists) {
-        uint32_t lightIndex = lightPool.m_denseIndexIDs[lights[0]];
+        uint32_t lightIndex = lightPool.m_denseIndexIDs[m_Allocator.m_Arenas[m_lightEntitesStorageID].arena->at<Entity>(0)];
         activeLight = lightPool.m_componentData[lightIndex];
     } else {
         activeLight.position = glm::vec3(5.0f, 10.0f, 5.0f);
@@ -63,7 +65,7 @@ void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeigh
     m_Renderer.BeginShadowPass(activeLight, (*m_shadowShader));
 
     Entity* entites = reinterpret_cast<Entity*>(m_Allocator.m_Arenas[m_renderEntitesStorageID].arena->data());
-    std::size_t count = m_Allocator.m_Arenas[m_renderEntitesStorageID].arena->size() / sizeof(Entity);
+    std::size_t count = m_Allocator.m_Arenas[m_renderEntitesStorageID].arena->offset() / sizeof(Entity);
 
     for (std::size_t i = 0; i < count; i++) {
         // Get individual entity

@@ -157,6 +157,20 @@ bool Application::init()
     glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
 	PerformanceLevel level = DefaultPerformanceLevel;
+    switch(level) {
+        case PerformanceLevel::Low:
+            maxEntites = 65536; // 4-8mb
+            break;
+        case PerformanceLevel::Medium:
+            maxEntites = 262144; // 16-32mb
+            break;
+        case PerformanceLevel::High:
+            maxEntites = 1048576; // 64-128mb
+            break;
+        case PerformanceLevel::Ultra:
+            maxEntites = 4194304; // 256-512mb
+            break;
+    }
 
     Input::init(s_Window);
     

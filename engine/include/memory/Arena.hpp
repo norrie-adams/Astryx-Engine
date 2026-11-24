@@ -15,11 +15,14 @@ class Arena {
 
         // Helpers
         std::byte* data() { return m_Buffer; }
+        std::size_t offset() const { return m_Offset; }
         std::size_t size() const { return m_Offset; }
         template <typename T> 
-        T& get(std::size_t index) {
+        T& at(std::size_t index) {
             return reinterpret_cast<T*>(m_Buffer)[index];
         }
+        bool empty();
+
 
         // Non-copyable, non-moveable
         Arena(const Arena&) = delete; 

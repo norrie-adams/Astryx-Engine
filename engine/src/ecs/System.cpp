@@ -4,7 +4,7 @@
 #include "ecs/components/MeshRenderer.hpp"
 #include <iostream>
 
-// Example system so I don't forget how this works
+/* Example system so I don't forget how this works
 
 void System::execute() {
     // Matches the entites
@@ -24,4 +24,4 @@ void System::execute() {
         MeshRenderer& meshRenderer = MeshRendererPool.m_componentData[meshRendererIndex];
 
     }
-}
+} */
