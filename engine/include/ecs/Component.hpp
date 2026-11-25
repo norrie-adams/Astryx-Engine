@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity.hpp"
+#include "memory/ArenaAllocator.hpp"
 #include <vector>
 
 class ISparseSet {
@@ -12,15 +13,22 @@ class ISparseSet {
 
 template <typename T> 
 class SparseSet : public ISparseSet {
+private:
+    ArenaAllocator& m_Allocator;
+    ArenaID m_denseIndexID_StorageID;
+    ArenaID m_entityID_StorageID;
+    ArenaID m_componentData_StorageID;
+
 public:
-    std::vector<int> m_denseIndexIDs;
-    std::vector<Entity> m_entityIDs;
-    std::vector<T> m_componentData;
+    SparseSet(ArenaAllocator& allocator, std::size_t maxEntites);
+    int* m_denseIndexIDs = nullptr;
+    Entity* m_entityIDs = nullptr;
+    T* m_componentData = nullptr;
 
     void insert (Entity ent, T component);
     void remove (Entity ent);
 
-    const std::vector<Entity>& getEntites() const override {
+    const Entity* getEntites() const override {
         return m_entityIDs;
     }
 };

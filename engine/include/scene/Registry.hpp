@@ -7,6 +7,7 @@
 
 #include "ecs/Entity.hpp"
 #include "ecs/Component.hpp"
+#include "memory/ArenaAllocator.hpp"
 
 using ComponentMask = std::bitset<256>;
 
@@ -22,8 +23,11 @@ class ComponentIDGenerator {
 };
 
 class Registry : public ComponentIDGenerator {
+private:
+    ArenaAllocator& m_Allocator;
 
 public:
+    Registry(ArenaAllocator& allocator) : m_Allocator(allocator) {};
     uint32_t m_EntityCounter = 0;
 
     uint32_t createEntity();

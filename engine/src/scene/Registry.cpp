@@ -2,10 +2,7 @@
 #include "ecs/System.hpp"
 #include "core/Log.hpp"
 #include "stats/ecs/entites.hpp"
-#include <iostream>
-#include <cstdint>
 #include <bitset>
-#include <string>
 #include <queue>
 
 Entity Registry::createEntity() {

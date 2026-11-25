@@ -14,7 +14,7 @@ SparseSet<T>& Registry::getPool() {
     auto& pool = m_ComponentPools[componentID];
 
     if (pool == nullptr) {
-        pool = std::make_unique<SparseSet<T>>();
+        pool = std::make_unique<SparseSet<T>>(m_Allocator);
     }
 
     return *static_cast<SparseSet<T>*>(pool.get());

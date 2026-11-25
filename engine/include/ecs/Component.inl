@@ -1,6 +1,19 @@
 #include "Component.hpp"
 
 template <typename T>
+SparseSet<T>::SparseSet(ArenaAllocator& allocator, std::size_t maxEntites) : m_Allocator(allocator) {
+    // Create arenas
+    m_denseIndexID_StorageID = allocator.createArena(sizeof(int) * maxEntites, ArenaLifetime::Scene);
+    m_entityID_StorageID = allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Scene);
+    m_componentData_StorageID = allocator.createArena(sizeof(T) * maxEntites, ArenaLifetime::Scene);
+
+    // Data
+    m_denseIndexIDs = reinterpret_cast<int*>(m_Allocator.m_Arenas[m_denseIndexID_StorageID].arena->data());
+    m_entityIDs = reinterpret_cast<Entity*>(m_Allocator.m_Arenas[m_entityID_StorageID].arena->data());
+    m_componentData = reinterpret_cast<T*>(m_Allocator.m_Arenas[m_componentData_StorageID].arena->data());
+};
+
+template <typename T>
 void SparseSet<T>::insert (Entity ent, T component) {
     // resizes to match entity IDs and adds ID to the list
     if (ent >= m_denseIndexIDs.size()) {

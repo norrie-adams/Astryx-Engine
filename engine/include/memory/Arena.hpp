@@ -23,7 +23,6 @@ class Arena {
         }
         bool empty();
 
-
         // Non-copyable, non-moveable
         Arena(const Arena&) = delete; 
         Arena& operator=(const Arena&) = delete;
