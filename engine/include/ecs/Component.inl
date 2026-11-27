@@ -16,16 +16,17 @@ SparseSet<T>::SparseSet(ArenaAllocator& allocator, std::size_t maxEntites) : m_A
 template <typename T>
 void SparseSet<T>::insert (Entity ent, T component) {
     // resizes to match entity IDs and adds ID to the list
-    if (ent >= m_denseIndexIDs.size()) {
-        m_denseIndexIDs.resize(ent + 1, -1);
+    if (ent > maxEntites) {
+        Log::Error("You can not spawn any more entites!");
+        return;
     }
     m_denseIndexIDs[ent] = static_cast<int>(m_componentData.size());
 
     // Upload actual component data
-    m_componentData.push_back(component);
+    m_Allocator.push_back(sizeof(T), alignof(T), m_componentData_StorageID);
 
     // Upload entity ID
-    m_entityIDs.push_back(ent);
+    m_Allocator.push_back(sizeof(Entity), alignof(Entity), m_entityID_StorageID);
 }
 
 // Uses "swap and pop"

@@ -8,7 +8,7 @@ class ISparseSet {
     public:
         virtual ~ISparseSet() = default;
         virtual void remove(Entity ent) = 0;
-        virtual const std::vector<Entity>& getEntites() const = 0;
+        virtual const Entity* getEntites() const = 0;
 };
 
 template <typename T> 
