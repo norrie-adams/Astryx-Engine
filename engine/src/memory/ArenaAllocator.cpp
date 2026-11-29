@@ -2,6 +2,7 @@
 #include "memory/Arena.hpp"
 #include <cstdint>
 #include <utility>
+#include <iterator>
 #include "core/Log.hpp"
 
 ArenaID ArenaAllocator::createArena(std::size_t size, ArenaLifetime lifetime) {
@@ -19,6 +20,13 @@ ArenaID ArenaAllocator::createArena(std::size_t size, ArenaLifetime lifetime) {
 }
 
 void ArenaAllocator::resetArena(ArenaID id) {
+    for (std::size_t i = m_destructorObjects.size(); i > 0; i--) {
+        auto& obj = m_destructorObjects[i - 1];
+        if (obj.arenaID == id) {
+            obj.destroy(obj.object);
+            m_destructorObjects.erase(m_destructorObjects.begin() + (i - 1));
+        }
+    }
     m_Arenas[id].arena->reset();
 }
 

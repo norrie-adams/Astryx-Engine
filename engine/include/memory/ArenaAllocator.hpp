@@ -19,6 +19,12 @@ struct ArenaInfo {
     ArenaLifetime lifetime;
 };
 
+struct DestructorObject {
+    ArenaID arenaID;
+    void* object;
+    void (*destroy)(void*);
+};
+
 class ArenaAllocator {
     public:
         ArenaAllocator() = default;
@@ -31,10 +37,13 @@ class ArenaAllocator {
         T* push_back(std::size_t size, std::size_t alignment, ArenaID id, T&& value);
         template<typename T, typename... Args>
         T* construct(ArenaID id, Args&&... args);
+        template<typename T>
+        void registerDestructor(T* object, ArenaID id);
 
         std::vector<ArenaInfo> m_Arenas; // Index = arenaID, Value = ArenaInfo struct
     private:
         ArenaID arenaID = 0;
+        std::vector<DestructorObject> m_destructorObjects;
 };
 
 #include "ArenaAllocator.inl"

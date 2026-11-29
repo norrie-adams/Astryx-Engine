@@ -21,6 +21,7 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/TextureComponent.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/Transform.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/Arena.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/ArenaAllocator.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rendering/Camera.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rendering/Mesh.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rendering/RenderSystem.hpp
@@ -42,6 +43,7 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ecs/System.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/Arena.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/ArenaAllocator.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Camera.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/RenderSystem.cpp
@@ -56,8 +58,7 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/stb_implementation.cpp
 )
 
-add_library(Engine STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES}
-    src/memory/ArenaAllocator.cpp)
+add_library(Engine STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})
 
 target_include_directories(Engine
     PUBLIC
