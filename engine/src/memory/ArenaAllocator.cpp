@@ -32,8 +32,8 @@ void ArenaAllocator::resetArena(ArenaID id) {
 
 void ArenaAllocator::resetByLifetime(ArenaLifetime lifetime) {
     for (auto& info : m_Arenas) {
-        if (info.arena && info.lifetime == lifetime) {
-            info.arena->reset();
+        if (info.lifetime == lifetime) {
+            resetArena(info.id);
         }
     }
 }

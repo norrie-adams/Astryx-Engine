@@ -14,12 +14,12 @@ T* ArenaAllocator::construct(ArenaID id, Args&&... args) {
 template <typename T>
 void ArenaAllocator::registerDestructor(T* object, ArenaID id) {
     if constexpr (!std::is_trivially_destructible_v<T>) {
-        m_destructorObjects.push_back<DestructorObject>(DestructorObject{
+        m_destructorObjects.push_back(DestructorObject{
             .object = object,
             .destroy = [](void* ptr) 
             { static_cast<T*>(ptr)->~T(); },
-            .arenaID = id;
-        })
+            .arenaID = id
+        });
     }
 };
 

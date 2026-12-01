@@ -18,6 +18,7 @@ private:
     ArenaID m_denseIndexID_StorageID;
     ArenaID m_entityID_StorageID;
     ArenaID m_componentData_StorageID;
+    std::size_t m_componentNum = 0;
 
 public:
     SparseSet(ArenaAllocator& allocator, std::size_t maxEntites);
