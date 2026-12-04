@@ -27,15 +27,19 @@ private:
     ArenaAllocator& m_Allocator;
 
 public:
-    Registry(ArenaAllocator& allocator) : m_Allocator(allocator) {};
+    Registry(ArenaAllocator& allocator, std::size_t maxEntites);
     uint32_t m_EntityCounter = 0;
 
     uint32_t createEntity();
 
-    // Entity Vectors
-    std::vector<Entity> m_liveEntities;
+    // Entity Storage ID
+    ArenaID m_liveEntities_StorageID;
+    ArenaID m_EntityMasks_StorageID;
     std::queue<Entity> m_reusedEntities;
-    std::vector<ComponentMask> m_EntityMasks;
+    // Storage
+    Entity* m_liveEntities = nullptr;
+    ComponentMask* m_EntityMasks = nullptr;
+    std::size_t maxEntites;
 
     // Component Pools
     std::vector<std::unique_ptr<ISparseSet>> m_ComponentPools;

@@ -9,15 +9,16 @@ class ISparseSet {
         virtual ~ISparseSet() = default;
         virtual void remove(Entity ent) = 0;
         virtual const Entity* getEntites() const = 0;
+        virtual const ArenaID getComponentPoolID() const = 0;
 };
 
 template <typename T> 
 class SparseSet : public ISparseSet {
 private:
     ArenaAllocator& m_Allocator;
-    ArenaID m_denseIndexID_StorageID;
-    ArenaID m_entityID_StorageID;
-    ArenaID m_componentData_StorageID;
+    inline static ArenaID m_denseIndexID_StorageID;
+    inline static ArenaID m_entityID_StorageID;
+    inline static ArenaID m_componentData_StorageID;
     std::size_t m_componentNum = 0;
     std::size_t m_maxEntites;
 

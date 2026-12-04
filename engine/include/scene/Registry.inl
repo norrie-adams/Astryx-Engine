@@ -1,12 +1,14 @@
 #include "Registry.hpp"
 #include "core/Helpers.hpp"
 #include "core/Log.hpp"
+#include "memory/ArenaAllocator.hpp"
 
 // Returns a reference to a specific pool
 template <typename T>
 SparseSet<T>& Registry::getPool() {
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
-
+    ArenaID m_componentDataID = SparseSet<T>::m_componentData_StorageID;
+    
     if (componentID >= m_ComponentPools.size()) {
         m_ComponentPools.resize(componentID + 1);
     }
@@ -24,8 +26,9 @@ template <typename T>
 void Registry::addComponent(Entity ent, T component) {
     // Entity Masks
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
-    if (ent >= m_EntityMasks.size()) { // simple resize check
-        m_EntityMasks.resize(ent + 1);
+
+    if (ent >= maxEntites) { 
+        Log::Warn("Max entity limited reached");
     }
 
     if (m_EntityMasks[ent].test(componentID)) {

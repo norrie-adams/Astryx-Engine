@@ -2,8 +2,15 @@
 #include "ecs/System.hpp"
 #include "core/Log.hpp"
 #include "stats/ecs/entites.hpp"
+#include "memory/ArenaAllocator.hpp"
+#include <cstddef>
 #include <bitset>
 #include <queue>
+
+Registry::Registry(ArenaAllocator& allocator, std::size_t maxEntites) : m_Allocator(allocator) {
+    m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Scene);
+    maxEntites = maxEntites;
+}
 
 Entity Registry::createEntity() {
     Log::Info("YES HI ITS ME! YOU actually created something so this works!");
@@ -14,8 +21,7 @@ Entity Registry::createEntity() {
     }
     Entity id = m_EntityCounter;
     m_EntityCounter++;
-    m_liveEntities.push_back(id);
-    m_EntityMasks.resize(id + 1);
+    m_Allocator.push_back(sizeof(id), alignof(id), m_liveEntities_StorageID, id);
     ecsStats.entityCount += 1;
     return id;
 };
@@ -31,32 +37,5 @@ void Registry::deleteEntity(Entity entity) {
         }
     }
     ecsStats.entityCount -= 1;
+    Log::Info("Successfully deleted Entity: ", entity, "without having a fit and screaming in all caps unlike when an Entity was created!");
 }
-
-// Example Code for Creation (and was used for testing)
-
-/* 
-int main() {
-    Registry registry;
-    System system;
-
-    uint32_t EntityA = registry.createEntity();
-    uint32_t EntityB = registry.createEntity();
-    uint32_t EntityC = registry.createEntity();
-
-    std::cout << EntityA << std::endl;
-    std::cout << EntityB << std::endl;
-
-    std::cout << "EntityA Component Mask: " << registry.m_EntityMasks[EntityA] << std::endl;
-    std::cout << "EntityB Component Mask: " << registry.m_EntityMasks[EntityB] << std::endl;
-
-    registry.addComponent<Transform>(EntityA, Transform {10.0f, 10.0f, 10.0f});
-    registry.addComponent<MeshRenderer>(EntityA, MeshRenderer {29});
-
-    registry.addComponent<Transform>(EntityB, Transform {10.0f, 40.0f, 19.0f});
-
-    system.execute(registry);
-
-    return 0;
-}
-*/ 

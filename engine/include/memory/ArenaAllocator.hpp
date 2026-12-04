@@ -33,8 +33,12 @@ class ArenaAllocator {
         void resetArena(ArenaID id);
         void resetByLifetime(ArenaLifetime lifetime);
 
+        // rvalue push_back
         template<typename T>
         T* push_back(std::size_t size, std::size_t alignment, ArenaID id, T&& value);
+        // lvalue push_back
+        template<typename T>
+        T* push_back(std::size_t size, std::size_t alignment, ArenaID id, const T& value);
         template<typename T, typename... Args>
         T* construct(ArenaID id, Args&&... args);
         template<typename T>
