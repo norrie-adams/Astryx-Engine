@@ -39,9 +39,11 @@ assetHash AssetManager::registerModel(std::string &filePath) {
 
     m_modelFilePaths[assetHash] = filePath;
 
-    AssetLoader::ModelData model = AssetLoader::loadModel(filePath);
-    std::vector<float> modelData = AssetLoader::buildMeshData(model);
-    m_Models[assetHash] = std::make_unique<Mesh>(modelData.data(), modelData.size());
+    m_Allocator.resetArena(modelDataArenaID);
+    AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
+    float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
+    m_Models[assetHash] = std::make_unique<Mesh>(modelData, static_cast<int>(model.faceCount * 24));
+    m_Allocator.resetArena(modelDataArenaID);
 
     return assetHash;
 };
@@ -80,6 +82,8 @@ Texture* AssetManager::getTexture(assetHash hash) {
 bool AssetManager::init(std::shared_ptr<Registry> m_Registry) {
     auto& meshRendererPool = m_Registry->getPool<MeshRenderer>();
     auto& texturePool = m_Registry->getPool<TextureComponent>();
+
+    modelDataArenaID = m_Allocator.createArena(128 * 1024 * 1024, ArenaLifetime::Scene);
 
     // Meshes
     for (std::size_t i = 0; i < meshRendererPool.size(); i++) {
