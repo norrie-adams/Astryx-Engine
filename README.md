@@ -5,7 +5,7 @@ Astryx Engine is a custom C++ engine using the OpenGL Rendering API. My goal is 
 > [!NOTE]
 > This document was last updated November 6, 2026 during the release of v0.3, so it may be a bit outdated. If you intended to use it, please download the source code from the official release, not just cloning the GitHub Repo. 
 
-> [!WARN]
+> [!WARNING]
 > Because we have upgraded to OpenGL 4.6, this engine **no longer** works on macOS. We will update it in the future to support OpenGL 4.1, but for now you must use hardware that supports OpenGL 4.6. 
 
 ### Current Features
