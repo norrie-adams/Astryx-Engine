@@ -8,10 +8,6 @@ template <typename T>
 SparseSet<T>& Registry::getPool() {
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
     ArenaID m_componentDataID = SparseSet<T>::m_componentData_StorageID;
-    
-    if (componentID >= m_ComponentPools.size()) {
-        m_ComponentPools.resize(componentID + 1);
-    }
 
     auto& pool = m_ComponentPools[componentID];
 

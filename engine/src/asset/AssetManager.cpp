@@ -82,8 +82,9 @@ bool AssetManager::init(std::shared_ptr<Registry> m_Registry) {
     auto& texturePool = m_Registry->getPool<TextureComponent>();
 
     // Meshes
-    for (auto& component : meshRendererPool.m_componentData) {
-        if (meshRendererPool.m_componentData.empty()) {
+    for (std::size_t i = 0; i < meshRendererPool.size(); i++) {
+        auto& component = meshRendererPool.m_componentData[i];
+        if (meshRendererPool.size() == 0) {
             Log::Warn("No entites have a MeshRenderer component. Will not render anything");
             // Will eventually set to default scene
             return false;
@@ -92,8 +93,9 @@ bool AssetManager::init(std::shared_ptr<Registry> m_Registry) {
     };
 
     // Textures
-    for (auto& component : texturePool.m_componentData) {
-        if (texturePool.m_componentData.empty()) {
+    for (std::size_t i = 0; i < meshRendererPool.size(); i++) {
+        auto& component = texturePool.m_componentData[i];
+        if (texturePool.size() == 0) {
             Log::Warn("No entites have a texture compoent. No texture will be drawn");
             return false;
         }

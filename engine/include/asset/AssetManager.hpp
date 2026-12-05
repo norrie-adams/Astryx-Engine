@@ -9,12 +9,14 @@
 #include "scene/Registry.hpp"
 #include "TextureLoader.hpp"
 #include "rendering/Texture.hpp"
+#include "memory/ArenaAllocator.hpp"
 
 using assetHash = uint64_t;
 
 class AssetManager {
     private:
         std::shared_ptr<Registry> m_Registry;
+        ArenaAllocator& m_Allocator;
 
     public:
     // Storage Components
