@@ -24,6 +24,7 @@ private:
 
 public:
     SparseSet(ArenaAllocator& allocator, std::size_t maxEntites);
+    ~SparseSet() override;
     int* m_denseIndexIDs = nullptr;
     Entity* m_entityIDs = nullptr;
     T* m_componentData = nullptr;

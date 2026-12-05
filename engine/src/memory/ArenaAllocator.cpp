@@ -14,7 +14,7 @@ ArenaID ArenaAllocator::createArena(std::size_t size, ArenaLifetime lifetime) {
         lifetime
     };
     m_Arenas.push_back(std::move(info));
-    Log::Info("Created arena of size: ", size, " successfully.");
+    Log::Info("Created arena of size: ", Log::formatBytes(size), " successfully.");
     arenaID++;
     return id;
 }

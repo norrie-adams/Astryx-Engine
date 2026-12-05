@@ -95,6 +95,14 @@ void Application::toggleInputMode(GLFWwindow* window) {
 Application::Application() {}
 
 void Application::shutdown() {
+    if (s_Window) {
+        glfwSetWindowShouldClose(s_Window, GLFW_TRUE);
+    }
+}
+
+
+Application::~Application()
+{
     if (s_isShutDown) {
         return;
     }
@@ -106,18 +114,18 @@ void Application::shutdown() {
         ImGui::DestroyContext();
     }
 
+    m_uiManager = nullptr;
+    m_renderSystem = nullptr;
+    g_AssetManager = nullptr;
+    g_Registry = nullptr;
+    g_Camera = nullptr;
+
     if (s_Window) {
         glfwDestroyWindow(s_Window);
         s_Window = nullptr;
     }
 
     glfwTerminate();
-}
-
-
-Application::~Application()
-{
-    shutdown();
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Scene);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Engine);

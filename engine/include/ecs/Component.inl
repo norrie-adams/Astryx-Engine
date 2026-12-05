@@ -14,12 +14,22 @@ SparseSet<T>::SparseSet(ArenaAllocator& allocator, std::size_t maxEntites) : m_A
     // Pointers to pools for indexing
     m_denseIndexIDs = static_cast<int*>(m_Allocator.m_Arenas[m_denseIndexID_StorageID].arena->allocate(sizeof(int) * maxEntites, alignof(int)));
     m_entityIDs = static_cast<Entity*>(m_Allocator.m_Arenas[m_entityID_StorageID].arena->allocate(sizeof(Entity) * maxEntites, alignof(Entity)));
-    m_componentData = static_cast<T*>(m_Allocator.m_Arenas[m_componentData_StorageID].arena->allocate(sizeof(T) * 256, alignof(T))); // 256 for size because that is maximum number of components
+    m_componentData = static_cast<T*>(m_Allocator.m_Arenas[m_componentData_StorageID].arena->allocate(sizeof(T) * maxEntites, alignof(T))); // 256 for size because that is maximum number of components
     // Initalize dense array
     for (std::size_t i = 0; i < maxEntites; i++) {
         m_denseIndexIDs[i] = -1;
     }
 };
+
+template<typename T>
+SparseSet<T>::~SparseSet() {
+    if constexpr (!std::is_trivially_destructible_v<T>) {
+        for (std::size_t i = 0; i < m_componentNum; ++i) {
+            std::destroy_at(&m_componentData[i]);
+        }
+    }
+}
+
 
 template <typename T>
 void SparseSet<T>::insert (Entity ent, T component) {
