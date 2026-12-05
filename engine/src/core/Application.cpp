@@ -118,6 +118,9 @@ void Application::shutdown() {
 Application::~Application()
 {
     shutdown();
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Scene);
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Engine);
 }
 
 // Initializes GLFW, OpenGL context, input system, renderer, and assets
@@ -151,12 +154,7 @@ bool Application::init()
         return false;
     }
 
-    g_Registry = std::make_shared<Registry>();
-    g_AssetManager = std::make_shared<AssetManager>();
-    g_Camera = std::make_unique<Camera>();
-    glfwSetWindowUserPointer(s_Window, g_Camera.get());
-
-	PerformanceLevel level = DefaultPerformanceLevel;
+    PerformanceLevel level = DefaultPerformanceLevel;
     switch(level) {
         case PerformanceLevel::Low:
             maxEntites = 65536; // 4-8mb
@@ -171,6 +169,11 @@ bool Application::init()
             maxEntites = 4194304; // 256-512mb
             break;
     }
+
+    g_Registry = std::make_shared<Registry>(m_ArenaAllocator, maxEntites);
+    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator);
+    g_Camera = std::make_unique<Camera>();
+    glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
     Input::init(s_Window);
     
@@ -239,7 +242,7 @@ void Application::run()
         g_Camera->processInput(s_Window, deltaTime);
         toggleInputMode(s_Window);
 
-        // Render
+        // RenderFrame
         m_renderSystem->render(m_Renderer, m_FramebufferWidth, m_FramebufferHeight);
 
         // UI
@@ -247,5 +250,7 @@ void Application::run()
 
         glfwSwapBuffers(s_Window);
         glfwPollEvents();
+
+        m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
     }
 }

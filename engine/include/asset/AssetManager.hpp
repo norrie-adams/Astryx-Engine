@@ -18,6 +18,7 @@ class AssetManager {
         ArenaAllocator& m_Allocator;
 
     public:
+    AssetManager(ArenaAllocator& allocator) : m_Allocator(allocator) {};
     // Storage Components
     std::unordered_map<assetHash, std::unique_ptr<Mesh>> m_Models;
     std::unordered_map<assetHash, std::unique_ptr<Texture>> m_Textures;

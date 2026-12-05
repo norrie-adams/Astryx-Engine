@@ -21,8 +21,8 @@ struct ArenaInfo {
 
 struct DestructorObject {
     ArenaID arenaID;
-    void* object;
     void (*destroy)(void*);
+    void* object;
 };
 
 class ArenaAllocator {

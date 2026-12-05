@@ -16,10 +16,10 @@ template <typename T>
 void ArenaAllocator::registerDestructor(T* object, ArenaID id) {
     if constexpr (!std::is_trivially_destructible_v<T>) {
         m_destructorObjects.push_back(DestructorObject{
-            .object = object,
+            .arenaID = id,
             .destroy = [](void* ptr) 
             { static_cast<T*>(ptr)->~T(); },
-            .arenaID = id
+            .object = object
         });
     }
 }
@@ -33,8 +33,8 @@ T* ArenaAllocator::push_back(std::size_t size, std::size_t alignment, ArenaID id
 }
 
 template<typename T>
-T* push_back(std::size_t size, std::size_t alignment, ArenaID id, const T& value) {
-    T* valuePtr = construct<T>(id, std::forward<T>(value));
+T* ArenaAllocator::push_back(std::size_t size, std::size_t alignment, ArenaID id, const T& value) {
+    T* valuePtr = construct<T>(id, value);
     Log::Info("Allocated ", size, " bytes to Arena ", id);
     Log::Info("Object allocated was of type: lvalue");
     return valuePtr;
