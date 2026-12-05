@@ -9,7 +9,7 @@
 
 Registry::Registry(ArenaAllocator& allocator, std::size_t maxEntites) : m_Allocator(allocator) {
     m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Scene);
-    maxEntites = maxEntites;
+    m_maxEntites = maxEntites;
 }
 
 Entity Registry::createEntity() {

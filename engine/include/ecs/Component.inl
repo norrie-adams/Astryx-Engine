@@ -33,7 +33,7 @@ void SparseSet<T>::insert (Entity ent, T component) {
         Log::Warn("Entity ", ent, "already has component ", getStructName<T>());
         return;
     }
-    if (ent > maxEntites) {
+    if (ent > m_maxEntites) {
         return;
     }
     
@@ -52,7 +52,7 @@ void SparseSet<T>::remove (Entity ent) {
     if (m_denseIndexIDs[ent] == -1) {
         return;
     }
-    if (ent > maxEntites) {
+    if (ent > m_maxEntites) {
         return;
     }
     // Get proper indexs

@@ -39,7 +39,7 @@ public:
     // Storage
     Entity* m_liveEntities = nullptr;
     ComponentMask* m_EntityMasks = nullptr;
-    std::size_t maxEntites;
+    std::size_t m_maxEntites;
 
     // Component Pools
     std::vector<std::unique_ptr<ISparseSet>> m_ComponentPools;

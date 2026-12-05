@@ -1,4 +1,5 @@
 #include "ArenaAllocator.hpp"
+#include "core/Log.hpp"
 #include <utility>
 #include <new>
 #include <type_traits>
