@@ -27,15 +27,13 @@ void ArenaAllocator::registerDestructor(T* object, ArenaID id) {
 template <typename T>
 T* ArenaAllocator::push_back(std::size_t size, std::size_t alignment, ArenaID id, T&& value) {
     T* valuePtr = construct<T>(id, std::forward<T>(value));
-    Log::Info("Allocated ", size, " bytes to Arena ", id);
-    Log::Info("Object allocated was of type: rvalue");
+    Log::Status("Allocated ", Log::formatBytes(size), " to Arena ", id, " of a rvalue object successfully");
     return valuePtr;
 }
 
 template<typename T>
 T* ArenaAllocator::push_back(std::size_t size, std::size_t alignment, ArenaID id, const T& value) {
     T* valuePtr = construct<T>(id, value);
-    Log::Info("Allocated ", size, " bytes to Arena ", id);
-    Log::Info("Object allocated was of type: lvalue");
+    Log::Status("Allocated ", Log::formatBytes(size), " to Arena ", id, " of a lvalue object successfully");
     return valuePtr;
 }

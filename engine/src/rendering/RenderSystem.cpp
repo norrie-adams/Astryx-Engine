@@ -36,10 +36,14 @@ RenderSystem::RenderSystem(std::shared_ptr<Registry> registry, AssetManager& ass
     // Matching entites storage
     m_renderEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Frame);
     // Lights storage   
-    m_lightEntitesStorageID = m_Allocator.createArena(sizeof(Light) * 10, ArenaLifetime::Frame);
+    m_lightEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * 10, ArenaLifetime::Frame);
 };
 
 void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeight) {
+    if (screenWidth <= 0 || screenHeight <= 0) {
+        Log::Fatal("Somehow the Window is 0 by 0, and I don't know how without it crashing before. But we do now");
+        return;
+    }
     rendererStats.drawCalls = 0;    
     //  ------- PASS 1 ------- 
     System::matchEntites<Light>(m_lightEntitesStorageID);
