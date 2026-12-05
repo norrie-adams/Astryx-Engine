@@ -2,20 +2,26 @@
 #include "core/Helpers.hpp"
 #include "core/Log.hpp"
 #include "memory/ArenaAllocator.hpp"
+#include <stdexcept>
 
 // Returns a reference to a specific pool
 template <typename T>
 SparseSet<T>& Registry::getPool() {
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
-    ArenaID m_componentDataID = SparseSet<T>::m_componentData_StorageID;
 
-    auto& pool = m_ComponentPools[componentID];
-
-    if (pool == nullptr) {
-        pool = std::make_unique<SparseSet<T>>(m_Allocator);
+    if (componentID >= 256) {
+        Log::Error("Component ID exceeds max component amount");
+        throw std::out_of_range("Component ID exceeds maximum of 256");
     }
 
-    return *static_cast<SparseSet<T>*>(pool.get());
+    auto& pool = m_componentPools[componentID];
+
+    if (pool == nullptr) {
+        ArenaID storage = m_Allocator.createArena(sizeof(SparseSet<T>), ArenaLifetime::Scene);
+        m_componentPools[componentID] = m_Allocator.construct<SparseSet<T>>(storage, m_Allocator, m_maxEntites);
+    }
+
+    return *static_cast<SparseSet<T>*>(m_componentPools[componentID]);
 };
 
 template <typename T> 

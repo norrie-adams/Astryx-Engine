@@ -10,7 +10,7 @@ public:
         (std::cout << ... << args) << "\033[0m\n";
     }
 
-    template<typename... Args>
+    template<typename... Args> 
     static void Warn(Args... args) {
         std::cout << "\033[33m[WARN] ";
         (std::cout << ... << args) << "\033[0m\n";

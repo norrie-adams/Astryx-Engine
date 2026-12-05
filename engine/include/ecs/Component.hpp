@@ -9,7 +9,6 @@ class ISparseSet {
         virtual ~ISparseSet() = default;
         virtual void remove(Entity ent) = 0;
         virtual const Entity* getEntites() const = 0;
-        virtual const ArenaID getComponentPoolID() const = 0;
         virtual const std::size_t size() const = 0;
 };
 

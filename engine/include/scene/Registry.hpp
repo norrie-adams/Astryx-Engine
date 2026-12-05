@@ -42,7 +42,8 @@ public:
     std::size_t m_maxEntites;
 
     // Component Pools
-    std::vector<std::unique_ptr<ISparseSet>> m_ComponentPools;
+    ArenaID m_ComponentPools_StorageID;
+    ISparseSet** m_componentPools;
 
     void deleteEntity(uint32_t ID);
 
