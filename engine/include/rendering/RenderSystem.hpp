@@ -5,6 +5,8 @@
 #include "Camera.hpp"
 #include "Shader.hpp"
 #include "Renderer.hpp"
+#include "core/Settings.hpp"
+#include "memory/ArenaAllocator.hpp"
 #include <memory>
 
 class RenderSystem : System { 
@@ -15,11 +17,8 @@ private:
     std::unique_ptr<Shader> m_sceneShader;
 
 public:
-    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera)
-        : System(registry), m_AssetManager(assetManager), m_Camera(camera) {
-        m_sceneShader = std::make_unique<Shader>("assets/shaders/main.vert", "assets/shaders/main.frag");
-        m_shadowShader = std::make_unique<Shader>("assets/shaders/shadow_map.vert", "assets/shaders/shadow_map.frag");
-    };
+    ArenaID m_renderEntitesStorageID;
+    ArenaID m_lightEntitesStorageID;
+    RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera, PerformanceLevel level, ArenaAllocator& allocator, uint32_t maxEntites);
     void render(Renderer& m_Renderer, int screenWidth, int screenHeight);
-
 };

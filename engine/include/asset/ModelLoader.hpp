@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
-#include <vector>
+#include <cstdlib>
+#include "memory/ArenaAllocator.hpp"
 #include <assimp/scene.h>      
 #include <assimp/mesh.h>       
 #include <assimp/Importer.hpp> 
@@ -35,15 +36,17 @@ struct Face {
 
 // Full Model Data
 struct ModelData {
-    std::vector<Vertex> vertices;
-    std::vector<Normal> normals;    
-    std::vector<TexCoord> texCoords;
-    std::vector<Face> faces;
+    Vertex* vertices;
+    Normal* normals;    
+    TexCoord* texCoords;
+    Face* faces;
+    ArenaID modelDataArenaID;
+    std::size_t faceCount;
 };
 
-ModelData loadModel(const std::string &filename);
+ModelData loadModel(const std::string &filename, ArenaAllocator& allocator, ArenaID id);
 void processNode(aiNode* node, const aiScene* scene, ModelData& data, unsigned int& vertexOffset);
 void processMesh(aiMesh* mesh, const aiScene* scene, ModelData& data, unsigned int& vertexOffset);
-std::vector<float> buildMeshData(const ModelData &data);
+float* buildMeshData(const ModelData& data, ArenaAllocator& allocator, ArenaID id);
 
 }

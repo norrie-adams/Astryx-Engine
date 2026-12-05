@@ -7,6 +7,7 @@
 
 #include "ecs/Entity.hpp"
 #include "ecs/Component.hpp"
+#include "memory/ArenaAllocator.hpp"
 
 using ComponentMask = std::bitset<256>;
 
@@ -22,19 +23,27 @@ class ComponentIDGenerator {
 };
 
 class Registry : public ComponentIDGenerator {
+private:
+    ArenaAllocator& m_Allocator;
 
 public:
+    Registry(ArenaAllocator& allocator, std::size_t maxEntites);
     uint32_t m_EntityCounter = 0;
 
     uint32_t createEntity();
 
-    // Entity Vectors
-    std::vector<Entity> m_liveEntities;
+    // Entity Storage ID
+    ArenaID m_liveEntities_StorageID;
+    ArenaID m_EntityMasks_StorageID;
     std::queue<Entity> m_reusedEntities;
-    std::vector<ComponentMask> m_EntityMasks;
+    // Storage
+    Entity* m_liveEntities = nullptr;
+    ComponentMask* m_EntityMasks = nullptr;
+    std::size_t m_maxEntites;
 
     // Component Pools
-    std::vector<std::unique_ptr<ISparseSet>> m_ComponentPools;
+    ArenaID m_ComponentPools_StorageID;
+    ISparseSet** m_componentPools;
 
     void deleteEntity(uint32_t ID);
 
@@ -51,6 +60,6 @@ public:
 
 };
 
-#include "ecs/Registry.inl"
+#include "Registry.inl"
 
 extern std::shared_ptr<Registry> g_Registry;

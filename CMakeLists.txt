@@ -10,6 +10,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 enable_testing()
 
+# AddressSanitizer 
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    if(MSVC)
+        add_compile_options(/fsanitize=address /Zi)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(-fsanitize=address -fno-omit-frame-pointer -g)
+        add_link_options(-fsanitize=address)
+    endif()
+endif()
+
 # Core graphics system driver package
 find_package(OpenGL REQUIRED)
 
@@ -17,12 +27,6 @@ find_package(OpenGL REQUIRED)
 add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 target_link_libraries(glad PUBLIC OpenGL::GL)
-
-# Santaizer
-if(NOT MINGW)
-    target_compile_options(ENGINE_TESTS PRIVATE -fsanitize=address)
-    target_link_options(ENGINE_TESTS PRIVATE -fsanitize=address)
-endif()
 
 if(MINGW)
     add_link_options(-static)

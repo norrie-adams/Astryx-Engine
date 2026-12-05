@@ -12,9 +12,11 @@
 #include "rendering/Renderer.hpp"
 #include "rendering/RenderSystem.hpp"
 #include "ui/UIManager.hpp"
+#include "Settings.hpp"
 
 // Standard Library
 #include <memory>
+#include <cstdint>
 
 class Application
 {
@@ -25,23 +27,31 @@ public:
     void mouse_callback(GLFWwindow *window, double xposIn, double yposIn);
     bool init();
     void run();
+    static void shutdown();
     std::shared_ptr<Registry> getRegistry() const { return g_Registry; }
     void toggleInputMode(GLFWwindow* window);
+    PerformanceLevel getPerformanceLevel() const { return m_performanceLevel; }
+    void setPerformanceLevel(PerformanceLevel level) { m_performanceLevel = level; }
 
 private:
     void renderUI();
 
-    GLFWwindow *m_Window = nullptr;
+    inline static GLFWwindow *s_Window = nullptr;
     const unsigned int m_Width = 800;
     const unsigned int m_Height = 600;
+    inline static bool s_isShutDown = false;
+    uint32_t maxEntites;
 
     std::unique_ptr<Camera> g_Camera;
     std::unique_ptr<UIManager> m_uiManager;
     std::unique_ptr<RenderSystem> m_renderSystem;
     Renderer m_Renderer;
+	ArenaAllocator m_ArenaAllocator;
 
     int m_FramebufferWidth = 800;
     int m_FramebufferHeight = 600;
+
+    PerformanceLevel m_performanceLevel;
 
     // Timing
     float m_LastFrame = 0.0f;

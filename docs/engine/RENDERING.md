@@ -17,7 +17,7 @@ Now we can look at the core parts of the Renderer, the Mesh, Shader, and Texture
 Mesh creates our VAO and VBO. Put simply, the VAO (Vertex Array Object) is the instruction set for how the GPU should read our VBO (Vertex Buffer Object), which contains our actual vertex data. It also assigns our Position and Texture Attribute (Position 0 and 1 respectively). Lastly, it contains our draw function which is really just a wrapper for glDrawArrays().
 
 **2. Shader**
-The shader classe is a little bit more complex. It is responsible for loading, compiling, and linking shaders. A shader is a program that runs on the GPU which tells it how to actually draw things (yes this is very different then our VAO. Its so different it has its own programming language (GLSL)!). 
+The shader class is a little bit more complex. It is responsible for loading, compiling, and linking shaders. A shader is a program that runs on the GPU which tells it how to actually draw things (yes this is very different then our VAO. Its so different it has its own programming language (GLSL)!). 
 
 **3. Texture**
 Our texture class is much more similar to our Mesh class then it is to our Shader class, in that it just creates a Texture object which handles all the OpenGL texture calls. However, it does use an external library called stb_image.h. It is a single header file that can extract the pixelData out of files like .jpg, .png, etc. We load the data, determine the number of nrChannels, and set the interal/data format. 
@@ -31,7 +31,7 @@ Yay, we finished the renderer, now we get to talk about our RenderSystem. Its ac
 
 ### RenderSystem
 
-First, I would like to explain a few concepts. If you have read the ECS section of the documentation, feel free to skip this short paragraph. Component Pools, and Entites. Entites are just the "Objects" we are drawing. Component Pools are the actual data we use. 
+First, I would like to explain a few concepts: (If you have read the ECS section of the documentation, feel free to skip this short paragraph) Component Pools, and Entites. Entites are just the "Objects" we are drawing. Component Pools are the actual data we use. 
 
 The big way our RenderSystem works is by just extracting component data from the component pools, and filling it in to the specific struct. We use the matchEntites() function which matches all entites with any combination of components. 
 

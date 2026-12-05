@@ -1,7 +1,6 @@
 #pragma once
 #include <unordered_map>
 #include <memory>
-#include <vector>
 #include <cstdint>
 #include <string>
 #include <memory>
@@ -9,14 +8,18 @@
 #include "scene/Registry.hpp"
 #include "TextureLoader.hpp"
 #include "rendering/Texture.hpp"
+#include "memory/ArenaAllocator.hpp"
 
 using assetHash = uint64_t;
 
 class AssetManager {
     private:
         std::shared_ptr<Registry> m_Registry;
+        ArenaAllocator& m_Allocator;
 
     public:
+    ArenaID modelDataArenaID;
+    AssetManager(ArenaAllocator& allocator) : m_Allocator(allocator) {};
     // Storage Components
     std::unordered_map<assetHash, std::unique_ptr<Mesh>> m_Models;
     std::unordered_map<assetHash, std::unique_ptr<Texture>> m_Textures;

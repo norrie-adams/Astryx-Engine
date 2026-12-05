@@ -24,6 +24,7 @@
 #include "asset/ModelLoader.hpp"
 #include "core/Input.hpp"
 #include "core/Log.hpp"
+#include "core/Settings.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/Renderer.hpp"
 #include "imgui.h"
@@ -93,19 +94,41 @@ void Application::toggleInputMode(GLFWwindow* window) {
 
 Application::Application() {}
 
+void Application::shutdown() {
+    if (s_Window) {
+        glfwSetWindowShouldClose(s_Window, GLFW_TRUE);
+    }
+}
+
+
 Application::~Application()
 {
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
-    ImGui::DestroyContext();
-    
-    if (m_Window)
-    {
-        glfwDestroyWindow(m_Window);
-        m_Window = nullptr;
+    if (s_isShutDown) {
+        return;
+    }
+    s_isShutDown = true;
+
+    if (ImGui::GetCurrentContext() != nullptr) {
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+        ImGui::DestroyContext();
+    }
+
+    m_uiManager = nullptr;
+    m_renderSystem = nullptr;
+    g_AssetManager = nullptr;
+    g_Registry = nullptr;
+    g_Camera = nullptr;
+
+    if (s_Window) {
+        glfwDestroyWindow(s_Window);
+        s_Window = nullptr;
     }
 
     glfwTerminate();
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Scene);
+    m_ArenaAllocator.resetByLifetime(ArenaLifetime::Engine);
 }
 
 // Initializes GLFW, OpenGL context, input system, renderer, and assets
@@ -117,19 +140,19 @@ bool Application::init()
         return false;
     }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    m_Window = glfwCreateWindow(800, 600, "Astryx Engine", NULL, NULL);
-    if (!m_Window)
+    s_Window = glfwCreateWindow(800, 600, "Astryx Engine", NULL, NULL);
+    if (!s_Window)
     {
         Log::Fatal("Window Creation Failed");
         glfwTerminate();
         return false;
     }
 
-    glfwMakeContextCurrent(m_Window);
+    glfwMakeContextCurrent(s_Window);
     glfwSwapInterval(0);
 
     // GLAD init
@@ -139,24 +162,40 @@ bool Application::init()
         return false;
     }
 
-    g_Registry = std::make_shared<Registry>();
-    g_AssetManager = std::make_shared<AssetManager>();
-    g_Camera = std::make_unique<Camera>();
-    glfwSetWindowUserPointer(m_Window, g_Camera.get());
+    PerformanceLevel level = DefaultPerformanceLevel;
+    switch(level) {
+        case PerformanceLevel::Low:
+            maxEntites = 65536; // 4-8mb
+            break;
+        case PerformanceLevel::Medium:
+            maxEntites = 262144; // 16-32mb
+            break;
+        case PerformanceLevel::High:
+            maxEntites = 1048576; // 64-128mb
+            break;
+        case PerformanceLevel::Ultra:
+            maxEntites = 4194304; // 256-512mb
+            break;
+    }
 
-    Input::init(m_Window);
+    g_Registry = std::make_shared<Registry>(m_ArenaAllocator, maxEntites);
+    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator);
+    g_Camera = std::make_unique<Camera>();
+    glfwSetWindowUserPointer(s_Window, g_Camera.get());
+
+    Input::init(s_Window);
     
     // Sets keybinds since ImGui doesn't do it for us
-    glfwSetMouseButtonCallback(m_Window, [](GLFWwindow* w, int b, int a, int m) { ImGui_ImplGlfw_MouseButtonCallback(w, b, a, m); });
-    glfwSetScrollCallback(m_Window, [](GLFWwindow* w, double x, double y) { ImGui_ImplGlfw_ScrollCallback(w, x, y); });
-    glfwSetKeyCallback(m_Window, [](GLFWwindow* w, int k, int s, int a, int m) { 
+    glfwSetMouseButtonCallback(s_Window, [](GLFWwindow* w, int b, int a, int m) { ImGui_ImplGlfw_MouseButtonCallback(w, b, a, m); });
+    glfwSetScrollCallback(s_Window, [](GLFWwindow* w, double x, double y) { ImGui_ImplGlfw_ScrollCallback(w, x, y); });
+    glfwSetKeyCallback(s_Window, [](GLFWwindow* w, int k, int s, int a, int m) { 
         Input::keyCallback(w, k, s, a, m);         
         ImGui_ImplGlfw_KeyCallback(w, k, s, a, m); 
     });
-    glfwSetCharCallback(m_Window, [](GLFWwindow* w, unsigned int c) { ImGui_ImplGlfw_CharCallback(w, c); });
+    glfwSetCharCallback(s_Window, [](GLFWwindow* w, unsigned int c) { ImGui_ImplGlfw_CharCallback(w, c); });
     
-    glfwSetInputMode(m_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    glfwSetCursorPosCallback(m_Window, ::mouse_callback);
+    glfwSetInputMode(s_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetCursorPosCallback(s_Window, ::mouse_callback);
 
     // Initialize Dear ImGui
     IMGUI_CHECKVERSION();
@@ -170,12 +209,12 @@ bool Application::init()
     // Setup Platform/Renderer backends
     ImGui_ImplOpenGL3_Init("#version 330");  
     // Install ImGui callbacks after the engine callbacks so it chains to them.
-    ImGui_ImplGlfw_InitForOpenGL(m_Window, false);
+    ImGui_ImplGlfw_InitForOpenGL(s_Window, false);
 
     glViewport(0, 0, 800, 600);
     m_Renderer.Init();
     m_uiManager = std::make_unique<UIManager>(g_Registry);
-    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera);
+    m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator, maxEntites);
     g_AssetManager->init(g_Registry);  
 
     return true;
@@ -196,7 +235,7 @@ void Application::renderUI() {
 // Handles timing, input, updates, and rendering
 void Application::run()
 {
-    while (!glfwWindowShouldClose(m_Window))
+    while (!glfwWindowShouldClose(s_Window))
     {
         // Time
         float currentFrame = glfwGetTime();
@@ -204,20 +243,22 @@ void Application::run()
         m_LastFrame = currentFrame;
         m_DeltaTime = deltaTime;
 
-        glfwGetFramebufferSize(m_Window, &m_FramebufferWidth, &m_FramebufferHeight);
+        glfwGetFramebufferSize(s_Window, &m_FramebufferWidth, &m_FramebufferHeight);
         glViewport(0, 0, m_FramebufferWidth, m_FramebufferHeight);
 
         // Input
-        g_Camera->processInput(m_Window, deltaTime);
-        toggleInputMode(m_Window);
+        g_Camera->processInput(s_Window, deltaTime);
+        toggleInputMode(s_Window);
 
-        // Render
+        // RenderFrame
         m_renderSystem->render(m_Renderer, m_FramebufferWidth, m_FramebufferHeight);
 
         // UI
         renderUI();
 
-        glfwSwapBuffers(m_Window);
+        glfwSwapBuffers(s_Window);
         glfwPollEvents();
+
+        m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
     }
 }

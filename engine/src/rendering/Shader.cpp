@@ -18,6 +18,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <filesystem>
 #include <string>
 
 // Reads a text file into a string
@@ -26,6 +27,7 @@ static std::string readFile(const char *filePath)
     std::ifstream file(filePath);
     if (!file.is_open())
     {
+		Log::Info("Current Working Directory: ", std::filesystem::current_path().string());
         Log::Fatal("Failed to open shader file: ", std::string(filePath));
         return "";
     }
