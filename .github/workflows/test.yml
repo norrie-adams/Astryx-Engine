@@ -1,0 +1,66 @@
+name: Unit Test
+
+on:
+  push:
+    branches: [main]
+
+env:
+  VCPKG_BINARY_SOURCES: "clear"
+  CTEST_OUTPUT_ON_FAILURE: "1"
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Linux dependencies
+      - name: Install Linux Dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev mesa-utils xvfb
+
+      # Bootstrap vcpkg
+      - name: Bootstrap vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          doNotCache: true
+          vcpkgGitCommitId: '5b1214315250939257ef5d62ecdcbca18cf4fb1c'
+
+      # Compile Cache for Deps
+      - name: Cache Compiled Dependencies
+        uses: actions/cache@v4
+        with:
+          path: build/vcpkg_installed
+          key: ${{ runner.os }}-vcpkg-installed-${{ hashFiles('vcpkg.json') }}
+
+      # Configure CMake
+      - name: Configure CMake
+        shell: bash
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+          -G Ninja
+
+      # Building
+      - name: Build Engine
+        run: cmake --build build --config Release --parallel
+
+      # Tests
+      - name: Testing (Windows)
+        if: runner.os == 'Windows'
+        working-directory: build
+        run: ctest -C Release --output-on-failure --verbose
+
+      - name: Testing (Linux)
+        if: runner.os == 'Linux'
+        working-directory: build
+        run: xvfb-run -a ctest -C Release --output-on-failure --verbose
