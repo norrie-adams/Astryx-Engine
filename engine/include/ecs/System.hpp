@@ -41,7 +41,7 @@ public:
         for (std::size_t i = 0; i < smallestPool->size(); i++) {
             Entity entity = targetEntites[i];
             if ((m_Registry->m_EntityMasks[entity] & targetMask) == targetMask) {
-                m_Allocator.push_back(sizeof(entity), alignof(entity), id, entity);
+                m_Allocator.push_back(sizeof(Entity), alignof(Entity), id, entity);
             }
         }
     }
