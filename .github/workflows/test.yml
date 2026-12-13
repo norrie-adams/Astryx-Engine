@@ -32,19 +32,23 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Disable MSYS2 pkgconf download on Windows
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          printf 'function(vcpkg_fixup_pkgconfig)\nendfunction()\n' > "${VCPKG_ROOT}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
-
-
       # Bootstrap vcpkg
       - name: Bootstrap vcpkg
         uses: lukka/run-vcpkg@v11
         with:
           doNotCache: true
           vcpkgGitCommitId: '5eea628fc266744d2c3d96dbb940c357b9f47b01'
+
+      # Disable MSYS2
+      - name: Disable MSYS2 pkgconf download on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          VCPKG_UNIX="$(cygpath -u "${VCPKG_ROOT}")"
+          printf 'function(vcpkg_fixup_pkgconfig)\nendfunction()\n' > "${VCPKG_UNIX}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
+          printf 'set(PKGCONFIG "" CACHE INTERNAL "")\n' > "${VCPKG_UNIX}/scripts/cmake/vcpkg_find_acquire_program(PKGCONFIG).cmake"
+          echo "Patched scripts under: ${VCPKG_UNIX}/scripts/cmake"
+          cat "${VCPKG_UNIX}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
 
       # Compile Cache for Deps
       - name: Cache Compiled Dependencies
