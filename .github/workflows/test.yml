@@ -32,6 +32,13 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Disable MSYS2 pkgconf download on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          printf 'function(vcpkg_fixup_pkgconfig)\nendfunction()\n' > "${VCPKG_ROOT}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
+
+
       # Bootstrap vcpkg
       - name: Bootstrap vcpkg
         uses: lukka/run-vcpkg@v11
