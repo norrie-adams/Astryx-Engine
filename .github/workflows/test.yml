@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/vcpkg_installed
-          key: ${{ runner.os }}-vcpkg-installed-${{ hashFiles('vcpkg.json') }}
+          key: ${{ runner.os }}-vcpkg-installed-${{ hashFiles('vcpkg.json', 'cmake/triplets/*.cmake') }}
 
       # Configure CMake
       - name: Configure CMake
@@ -48,6 +48,7 @@ jobs:
           cmake -B build
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_OVERLAY_TRIPLETS="${GITHUB_WORKSPACE}/cmake/triplets"
           -G Ninja
 
       # Building

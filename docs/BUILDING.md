@@ -40,7 +40,7 @@ CLion: [CLion Documentation](https://www.jetbrains.com/help/clion/package-manage
 
 ```bash
 # Replace PATH_TO_VCPKG with the path to vcpkg on your system
-cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=$PATH_TO_VCPKG/vcpkg/scripts/buildsystems/vcpkg.cmake -G Ninja
+cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=$PATH_TO_VCPKG/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_OVERLAY_TRIPLETS=/home/norrieadams/Projects/Astryx-Engine/cmake/triplets -G Ninja
 ```
 
 This runs the vcpkg setup (installing dependencies), and configures CMake.
