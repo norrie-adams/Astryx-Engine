@@ -32,7 +32,7 @@ jobs:
         uses: lukka/run-vcpkg@v11
         with:
           doNotCache: true
-          vcpkgGitCommitId: 'd07e37a8b507a250a09696253b41e1a82df0240e'
+          vcpkgGitCommitId: '5eea628fc266744d2c3d96dbb940c357b9f47b01'
 
       # Compile Cache for Deps
       - name: Cache Compiled Dependencies
