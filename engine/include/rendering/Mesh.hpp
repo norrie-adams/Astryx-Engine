@@ -8,6 +8,6 @@ public:
     void draw();
 
 private:
-    unsigned int VAO, VBO;
-    unsigned int count;
+    GLuint VAO, VBO;
+    GLuint count;
 };
