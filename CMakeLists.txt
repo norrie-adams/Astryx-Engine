@@ -32,6 +32,9 @@ if(MINGW)
     add_link_options(-static)
 endif()
 
+# OpenGL Backend Config
+option(ASTRYX_USE_OPENGL_46 "Use OpenGL 4.6 backend" ON)
+
 add_subdirectory(engine)
 
 option(BUILD_SANDBOX "Build the sandbox developer mode application" ON)

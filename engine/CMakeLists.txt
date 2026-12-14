@@ -3,6 +3,18 @@ find_package(assimp CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 
+if(ASTRYX_USE_OPENGL_46)
+    set(RENDERING_BACKEND_SOURCE
+    ${CMAKE_CURRNET_SOURCE_DIR}src/rendering/gl46/Renderer.cpp 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp)
+else()
+    set(RENDERING_BACKEND_SOURCE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl33/Mesh.cpp    
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl33/Renderer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl33/Shader.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl33/Texture.cpp)
+endif()
+
 set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/AssetManager.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/ModelLoader.hpp
@@ -45,11 +57,8 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/Arena.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/ArenaAllocator.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Camera.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/RenderSystem.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Shader.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Texture.cpp
+    ${RENDERING_BACKEND_SOURCE}
     ${CMAKE_CURRENT_SOURCE_DIR}/src/scene/Registry.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/stats/ecs/entites.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/stats/renderer/RendererStats.cpp
@@ -59,6 +68,10 @@ set(ENGINE_SOURCES
 )
 
 add_library(Engine STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})
+
+if(ASTRYX_USE_OPENGL_46)
+    target_compile_definitions(Engine PUBLIC ASTRYX_USE_OPENGL_46)
+endif()
 
 target_include_directories(Engine
     PUBLIC

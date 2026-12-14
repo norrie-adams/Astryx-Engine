@@ -43,8 +43,6 @@ public:
 
     void Submit(MainPassParameters);
 
-    void SetLight(const Light &light, Shader &shader);
-
 private:
     GLuint m_depthMapFBO;
     GLuint m_depthMap;

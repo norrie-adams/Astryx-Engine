@@ -140,8 +140,14 @@ bool Application::init()
         return false;
     }
 
+#ifdef ASTRYX_USE_OPENGL_46
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+#else
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+#endif
+
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     s_Window = glfwCreateWindow(800, 600, "Astryx Engine", NULL, NULL);
