@@ -6,3 +6,7 @@ Mesh::Mesh(float *vertices, unsigned int vertexCount) {
     glCreateBuffers(1, &VBO);
     glNamedBufferStorage(VBO, vertexCount * sizeof(float), vertices, 0);
 }
+
+void Mesh::draw() {
+    // Unused
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <unordered_map>
 
 class Texture
 {
@@ -16,4 +17,5 @@ public:
 
 private:
     unsigned int ID;
+    std::unordered_map<GLuint, GLuint64> m_textureHandles;
 };

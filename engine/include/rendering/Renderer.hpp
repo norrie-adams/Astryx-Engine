@@ -2,6 +2,7 @@
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
+#include <unordered_map>
 #include "Mesh.hpp"
 #include "ecs/components/Light.hpp"
 #include "Texture.hpp"
@@ -27,6 +28,8 @@ public:
         Light light;
     };
 
+    void registerTexture(GLuint id, GLuint64 handle);
+
     void CreateShadowMap();
 
     void Init();
@@ -47,6 +50,7 @@ private:
     GLuint m_depthMapFBO;
     GLuint m_depthMap;
     glm::mat4 m_lightSpaceMatrix;
+    std::unordered_map<GLuint, GLuint64> m_textureHandles;
 
     const unsigned int m_SHADOW_WIDTH = 2048, m_SHADOW_HEIGHT = 2048;
 };
