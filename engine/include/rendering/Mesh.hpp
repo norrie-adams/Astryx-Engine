@@ -4,10 +4,10 @@
 class Mesh
 {
 public:
-    Mesh(float *vertices, unsigned int vertexCount);
+    Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, unsigned int indexCount);
     void draw();
 
 private:
-    GLuint VAO, VBO;
+    GLuint VAO, VBO, EBO;
     GLuint count;
 };

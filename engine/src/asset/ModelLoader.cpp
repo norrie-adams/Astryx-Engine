@@ -19,7 +19,7 @@
 #include <assimp/postprocess.h>
 
 namespace AssetLoader {
-
+// ronan was here too
 void processNode(aiNode* node, const aiScene* scene, ModelData& data, unsigned int& vertexOffset);
 void processMesh(aiMesh* mesh, const aiScene* scene, ModelData& data, unsigned int& vertexOffset);
 
@@ -37,7 +37,7 @@ void countNode(const aiNode* node, const aiScene* scene, std::size_t& vertexCapa
 
     for (unsigned int i = 0; i < node->mNumChildren; ++i) {
         countNode(node->mChildren[i], scene, vertexCapacity, faceCapacity);
-    }
+    }//ronan was also here
 }
 
 ModelData loadModel(const std::string &filename, ArenaAllocator& allocator, ArenaID id) {
@@ -60,9 +60,8 @@ ModelData loadModel(const std::string &filename, ArenaAllocator& allocator, Aren
     data.vertices = static_cast<Vertex*>(allocator.m_Arenas[id].arena->allocate(sizeof(Vertex) * vertexCapacity, alignof(Vertex)));
     data.normals = static_cast<Normal*>(allocator.m_Arenas[id].arena->allocate(sizeof(Normal) * vertexCapacity, alignof(Normal)));
     data.texCoords = static_cast<TexCoord*>(allocator.m_Arenas[id].arena->allocate(sizeof(TexCoord) * vertexCapacity, alignof(TexCoord)));
-    data.faces = static_cast<Face*>(allocator.m_Arenas[id].arena->allocate(sizeof(Face) * faceCapacity, alignof(Face)));
+    data.indices = static_cast<unsigned int*>(allocator.m_Arenas[id].arena->allocate(sizeof(unsigned int) * (faceCapacity * 3), alignof(unsigned int)));
 
-    data.faceCount = 0;
     unsigned int vertexOffset = 0;
     processNode(scene->mRootNode, scene, data, vertexOffset);
     
@@ -105,7 +104,7 @@ void processMesh(aiMesh* mesh, const aiScene* scene, ModelData& data, unsigned i
                 0.0f, 
                 1.0f, 
                 0.0f
-            };
+            }; // ronan was here
         }
         
         // UV Texture Coordinates (Channel 0)
@@ -127,16 +126,11 @@ void processMesh(aiMesh* mesh, const aiScene* scene, ModelData& data, unsigned i
         aiFace face = mesh->mFaces[i];
         
         if (face.mNumIndices == 3) {
-            unsigned int idx0 = face.mIndices[0] + vertexOffset;
-            unsigned int idx1 = face.mIndices[1] + vertexOffset;
-            unsigned int idx2 = face.mIndices[2] + vertexOffset;
-            
-            data.faces[data.faceCount++] = Face{
-                {idx0, idx0},
-                {idx1, idx1},
-                {idx2, idx2}
-            };
+            data.indices[data.indexCount++] = face.mIndices[0] + vertexOffset;
+            data.indices[data.indexCount++] = face.mIndices[1] + vertexOffset;
+            data.indices[data.indexCount++] = face.mIndices[2] + vertexOffset;
         }
+
     }
     
     // Cascade vertex offset forward for multi-mesh objects
@@ -144,8 +138,8 @@ void processMesh(aiMesh* mesh, const aiScene* scene, ModelData& data, unsigned i
 }
 
 float* buildMeshData(const ModelData& data, ArenaAllocator& allocator, ArenaID id) {
-    constexpr std::size_t floatsPerFace = 24;
-    const std::size_t floatCount = data.faceCount * floatsPerFace;
+    constexpr std::size_t floatsPerVertex = 8;
+    const std::size_t floatCount = data.vertexCount * floatsPerVertex;
 
     if (floatCount == 0) {
         return nullptr;
@@ -155,27 +149,15 @@ float* buildMeshData(const ModelData& data, ArenaAllocator& allocator, ArenaID i
         allocator.m_Arenas[id].arena->allocate(floatCount * sizeof(float), alignof(float)));
 
     std::size_t outputIndex = 0;
-    // appendVertex Lambda (since syntax can be confusing) 
-    const auto appendVertex = [&](const IndexGroup& corner) {
-        const Vertex& vertex = data.vertices[corner.vIdx];
-        const TexCoord& uv = data.texCoords[corner.vtIdx];
-        const Normal& normal = data.normals[corner.vIdx];
-
-        meshData[outputIndex++] = vertex.x;
-        meshData[outputIndex++] = vertex.y;
-        meshData[outputIndex++] = vertex.z;
-        meshData[outputIndex++] = uv.u;
-        meshData[outputIndex++] = uv.v;
-        meshData[outputIndex++] = normal.nx;
-        meshData[outputIndex++] = normal.ny;
-        meshData[outputIndex++] = normal.nz;
-    };
-
-    for (std::size_t i = 0; i < data.faceCount; i++) {
-        const Face& face = data.faces[i];
-        appendVertex(face.c1);
-        appendVertex(face.c2);
-        appendVertex(face.c3);
+    for (std::size_t i = 0; i < data.vertexCount; i++) {
+        meshData[outputIndex++] = data.vertices[i].x;
+        meshData[outputIndex++] = data.vertices[i].y;
+        meshData[outputIndex++] = data.vertices[i].z;
+        meshData[outputIndex++] = data.texCoords[i].u;
+        meshData[outputIndex++] = data.texCoords[i].v;
+        meshData[outputIndex++] = data.normals[i].nx;
+        meshData[outputIndex++] = data.normals[i].ny;
+        meshData[outputIndex++] = data.normals[i].nz;
     }
 
     return meshData;

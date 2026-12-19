@@ -21,7 +21,7 @@
 #include "stats/renderer/RendererStats.hpp"
 
 // Creates GPU buffers and uploads vertex data
-Mesh::Mesh(float *vertices, unsigned int vertexCount)
+Mesh::Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, unsigned int indexCount)
 {
     // Each vertex = 8 floats: 3 position + 2 UV + 3 Normal
     count = vertexCount / 8;
@@ -29,12 +29,17 @@ Mesh::Mesh(float *vertices, unsigned int vertexCount)
     // Create VAO and VBO
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
 
     glBindVertexArray(VAO);
 
-    // Upload Vertex Data
+    // Upload Vertex Data 
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, vertexCount * sizeof(float), vertices, GL_STATIC_DRAW);
+
+    // Upload indice data
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexCount * sizeof(unsigned int), indices, GL_STATIC_DRAW);
 
     GLsizei stride = 8 * sizeof(float);
 
@@ -54,6 +59,6 @@ Mesh::Mesh(float *vertices, unsigned int vertexCount)
 void Mesh::draw()
 {
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, count);
+    glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, 0);
     rendererStats.drawCalls++;
 }

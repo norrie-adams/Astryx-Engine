@@ -22,26 +22,15 @@ struct TexCoord {
     float u, v;
 };
 
-// Index of the data in the flat array
-struct IndexGroup {
-    unsigned int vIdx; // Position
-    unsigned int vtIdx; // Texture
-};
-
-struct Face {
-    IndexGroup c1;
-    IndexGroup c2;
-    IndexGroup c3;
-};
-
 // Full Model Data
 struct ModelData {
     Vertex* vertices;
     Normal* normals;    
     TexCoord* texCoords;
-    Face* faces;
+    unsigned int* indices;
     ArenaID modelDataArenaID;
-    std::size_t faceCount;
+    std::size_t vertexCount;
+    std::size_t indexCount;
 };
 
 ModelData loadModel(const std::string &filename, ArenaAllocator& allocator, ArenaID id);
