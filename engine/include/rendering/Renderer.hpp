@@ -31,19 +31,33 @@ public:
         Light light;
     };
 
-    struct gl46_SSBOObject {
+    struct alignas(16) gl46_SSBOObject {
         glm::mat4 object;
+        glm::vec4 fallbackColor;
+        uint64_t textureHandle;
+        uint32_t useTexture;
+        uint32_t padding;
+    };
+
+    struct DrawElementsIndirectCommand {
+        unsigned int count;         // mesh.indexCount
+        unsigned int instanceCount; // 1 (or more if instancing identical objects)
+        unsigned int firstIndex;    // mesh.firstIndex
+        int baseVertex;    // mesh.baseVertex
+        unsigned int baseInstance;  // Index into ObjectData SSBO
     };
 
     void registerTexture(GLuint id, GLuint64 handle);
 
     void CreateShadowMap();
 
+    void Init(uint32_t maxObjects);
     void Init(uint32_t maxObjects, PerformanceLevel level);
 
     void BeginShadowPass(Light &light, Shader &shader);
 
     void SubmitShadow(ShadowPassParameters shadowPassParameters);
+    void SubmitShadow(DrawElementsIndirectCommand drawCommand);
 
     void EndShadowPass();
 

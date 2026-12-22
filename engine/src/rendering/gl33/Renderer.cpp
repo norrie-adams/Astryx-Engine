@@ -39,7 +39,7 @@ void Renderer::CreateShadowMap() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void Renderer::Init(uint32_t maxObjects, PerformanceLevel level) { 
+void Renderer::Init(uint32_t maxObjects) { 
     glEnable(GL_DEPTH_TEST); 
     CreateShadowMap();
 }
