@@ -55,6 +55,11 @@ Mesh::Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, uns
     glEnableVertexAttribArray(2); 
 }
 
+Mesh::~Mesh() {
+    GLuint buffers[] = {VBO, EBO};
+    glDeleteBuffers(2, buffers);
+}
+
 // Renders mesh using triangles
 void Mesh::draw()
 {

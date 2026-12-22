@@ -7,6 +7,7 @@
 #include "ecs/components/TextureComponent.hpp"
 #include "asset/TextureLoader.hpp"
 #include "rendering/Texture.hpp"
+#include "rendering/Renderer.hpp"
 #include <functional>
 #include <cstdint>
 #include <memory>
@@ -32,17 +33,39 @@ constexpr uint64_t AssetManager::hashAsset(const char* str) {
 assetHash AssetManager::registerModel(std::string &filePath) {
     assetHash assetHash = hashAsset(filePath.c_str());
 
-    auto it = m_Models.find(assetHash);
-    if (it != m_Models.end()) {
-        return assetHash;
-    };
-
-    m_modelFilePaths[assetHash] = filePath;
-
     m_Allocator.resetArena(modelDataArenaID);
-    AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
-    float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
-    m_Models[assetHash] = std::make_unique<Mesh>(modelData, static_cast<int>(model.vertexCount * 8), model.indices, static_cast<unsigned int>(model.indexCount));
+    #ifdef ASTRYX_USE_OPENGL_46
+        auto it = m_gl46Models.find(assetHash);
+        if (it != m_gl46Models.end()) {
+            return assetHash;
+        };
+
+        m_modelFilePaths[assetHash] = filePath;
+
+        AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
+        glBufferSubData(m_Renderer.m_gl46_ultraVBO, m_Renderer.m_gl46_vertexOffset * 8 * sizeof(float), model.vertexCount * sizeof(float), model.vertices);
+        glBufferSubData(m_Renderer.m_gl46_ultraEBO, m_Renderer.m_gl46_indexOffset * sizeof(unsigned int), model.indexCount * sizeof(unsigned int), model.indices);
+
+        m_gl46Models[assetHash] = gl46_MeshHandle{
+            .indexCount = static_cast<unsigned int>(model.indexCount),
+            .indexOffest = m_Renderer.m_gl46_indexOffset,
+            .vertexOffset = static_cast<int>(m_Renderer.m_gl46_indexOffset)
+        };
+
+        m_Renderer.m_gl46_indexOffset += model.indexCount;
+        m_Renderer.m_gl46_indexOffset += model.vertexCount;
+    #else
+        auto it = m_gl33Models.find(assetHash);
+        if (it != m_gl33Models.end()) {
+            return assetHash;
+        };
+        m_modelFilePaths[assetHash] = filePath;
+
+        AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
+        float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
+        m_Models[assetHash] = std::make_unique<Mesh>(modelData, static_cast<int>(model.vertexCount * 8), model.indices, static_cast<unsigned int>(model.indexCount));
+
+    #endif
     m_Allocator.resetArena(modelDataArenaID);
 
     return assetHash;
@@ -62,14 +85,24 @@ assetHash AssetManager::registerTexture(std::string filePath) {
     return textureHash;
 }
 
-
+#ifdef ASTRYX_USE_OPENGL_46
+gl46_MeshHandle* AssetManager::getMesh(assetHash hash) {
+    auto it = m_gl46Models.find(hash);
+    if (it != m_gl46Models.end()) {
+        return &it->second;
+    }
+    return nullptr;
+}
+#else
 Mesh* AssetManager::getMesh(assetHash hash) {
-    auto it = m_Models.find(hash);
-    if (it != m_Models.end()) {
+    auto it = m_gl33Models.find(hash);
+    if (it != m_gl33Models.end()) {
         return it->second.get();
     }
     return nullptr;
-};
+}
+#endif
+
 
 Texture* AssetManager::getTexture(assetHash hash) {
     auto it = m_Textures.find(hash);
@@ -100,7 +133,7 @@ bool AssetManager::init(std::shared_ptr<Registry> m_Registry) {
     for (std::size_t i = 0; i < meshRendererPool.size(); i++) {
         auto& component = texturePool.m_componentData[i];
         if (texturePool.size() == 0) {
-            Log::Warn("No entites have a texture compoent. No texture will be drawn");
+            Log::Warn("No entites have a texture component. No texture will be drawn");
             return false;
         }
         assetHash textureHash = registerTexture(component.textureFilePath);

@@ -185,7 +185,7 @@ bool Application::init()
     }
 
     g_Registry = std::make_shared<Registry>(m_ArenaAllocator, maxEntites);
-    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator);
+    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator, m_Renderer);
     g_Camera = std::make_unique<Camera>();
     glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
@@ -218,7 +218,7 @@ bool Application::init()
     ImGui_ImplGlfw_InitForOpenGL(s_Window, false);
 
     glViewport(0, 0, 800, 600);
-    m_Renderer.Init();
+    m_Renderer.Init(maxEntites, level);
     m_uiManager = std::make_unique<UIManager>(g_Registry);
     m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator, maxEntites);
     g_AssetManager->init(g_Registry);  

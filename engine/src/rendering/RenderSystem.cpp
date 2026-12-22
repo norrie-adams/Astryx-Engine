@@ -30,13 +30,13 @@ RenderSystem::RenderSystem(std::shared_ptr<Registry> registry, AssetManager& ass
                     m_Allocator.createArena(64ULL * 1024 * 1024, ArenaLifetime::Frame); // 64mb, 256b alignment
                     break;
                 case PerformanceLevel::Ultra:
-                m_Allocator.createArena(128ULL * 1024  * 1024, ArenaLifetime::Frame); // 128mb, 256b aligment
-                break;
-        }
-    // Matching entites storage
-    m_renderEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Frame);
-    // Lights storage   
-    m_lightEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * 10, ArenaLifetime::Frame);
+                    m_Allocator.createArena(128ULL * 1024  * 1024, ArenaLifetime::Frame); // 128mb, 256b aligment
+                    break;
+            }
+            // Matching entites storage
+            m_renderEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * maxEntites, ArenaLifetime::Frame);
+            // Lights storage   
+            m_lightEntitesStorageID = m_Allocator.createArena(sizeof(Entity) * 10, ArenaLifetime::Frame);
 };
 
 void RenderSystem::render(Renderer& m_Renderer, int screenWidth, int screenHeight) {

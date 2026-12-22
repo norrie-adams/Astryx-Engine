@@ -6,7 +6,9 @@ find_package(imgui CONFIG REQUIRED)
 if(ASTRYX_USE_OPENGL_46)
     set(RENDERING_BACKEND_SOURCE
     ${CMAKE_CURRNET_SOURCE_DIR}src/rendering/gl46/Renderer.cpp 
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Shader.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Texture.cpp)
 else()
     set(RENDERING_BACKEND_SOURCE 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl33/Mesh.cpp    
@@ -26,7 +28,7 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Settings.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/Component.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/Entity.hpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/System.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/System.hpp 
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/Components.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/Light.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/MeshRenderer.hpp
