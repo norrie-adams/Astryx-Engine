@@ -33,11 +33,8 @@ class AssetManager {
 
     constexpr assetHash hashAsset(const char* str);
     assetHash registerModel(std::string &filepath);
-    #ifdef ASTRYX_USE_OPENGL_46
-        gl46_MeshHandle* getMesh(assetHash hash);
-    #else
-        Mesh* getMesh(assetHash hash);
-    #endif
+    gl46_MeshHandle* getgl46_MeshHandle(assetHash hash);
+    Mesh* getMesh(assetHash hash);
 
     Texture* getTexture(assetHash hash);
     assetHash registerTexture(std::string filePath);

@@ -92,7 +92,7 @@ void Application::toggleInputMode(GLFWwindow* window) {
     };
 }
 
-Application::Application() {}
+Application::Application() : m_ArenaAllocator(), m_Renderer(m_ArenaAllocator) {}
 
 void Application::shutdown() {
     if (s_Window) {

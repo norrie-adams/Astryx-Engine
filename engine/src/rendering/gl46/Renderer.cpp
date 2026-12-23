@@ -1,6 +1,8 @@
 #include "rendering/Renderer.hpp"
 #include "core/Settings.hpp"
+#include "stats/renderer/RendererStats.hpp"
 #include "rendering/Shader.hpp"
+#include "memory/ArenaAllocator.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void Renderer::registerTexture(GLuint id, GLuint64 handle) {
@@ -51,12 +53,14 @@ void Renderer::Init(uint32_t maxObjects, PerformanceLevel level) {
             break;
     }
 
-
     glCreateBuffers(1, &m_gl46_ultraVBO);
     glNamedBufferStorage(m_gl46_ultraVBO, maxVertices * 8 * sizeof(float), nullptr, GL_DYNAMIC_STORAGE_BIT);
 
     glCreateBuffers(1, &m_gl46_ultraEBO);
     glNamedBufferStorage(m_gl46_ultraEBO, maxIndices * sizeof(unsigned int), nullptr, GL_DYNAMIC_STORAGE_BIT);
+
+    glCreateBuffers(1, &m_gl46_indirectBuffer);
+    glNamedBufferStorage(m_gl46_indirectBuffer, sizeof(DrawElementsIndirectCommand) * maxObjects, nullptr, GL_DYNAMIC_STORAGE_BIT);
 
     glVertexArrayVertexBuffer(m_gl46_VAO, 0, m_gl46_ultraVBO, 0, 8 * sizeof(float));
     glVertexArrayElementBuffer(m_gl46_VAO, m_gl46_ultraEBO);
@@ -85,6 +89,17 @@ void Renderer::Init(uint32_t maxObjects, PerformanceLevel level) {
     CreateShadowMap();
 }
 
+void Renderer::uploadObjectData(ArenaID ssboObjectStorageID, ArenaID drawCommandsStroageID) {
+    ssboArena = m_Allocator.m_Arenas[ssboObjectStorageID].arena.get();
+    drawCmdsArena = m_Allocator.m_Arenas[drawCommandsStroageID].arena.get();
+    glNamedBufferSubData(m_gl46_objectSSBO, 0, ssboArena->offset(), ssboArena->data());
+    glNamedBufferSubData(m_gl46_indirectBuffer, 0, drawCmdsArena->offset(), drawCmdsArena->data());
+
+    // Binds VAO and Indirect Buffer
+    glBindVertexArray(m_gl46_VAO);
+    glBindBuffer(GL_DRAW_INDIRECT_BUFFER, m_gl46_indirectBuffer);
+}
+
 void Renderer::BeginShadowPass(Light &light, Shader &shader) {
     // Light Space Matrix Calculation
     float near_plane = 1.0f, far_plane = 60.0f;
@@ -100,6 +115,46 @@ void Renderer::BeginShadowPass(Light &light, Shader &shader) {
     shader.setMat4("m_lightSpaceMatrix", m_lightSpaceMatrix);
 }
 
-void Renderer::SubmitShadow(DrawElementsIndirectCommand drawCommand) {
+void Renderer::SubmitShadow(Light& light, Shader& shader) {
+    GLsizei cmdCount = static_cast<GLsizei>(drawCmdsArena->offset() / sizeof(DrawElementsIndirectCommand));
+    if (cmdCount == 0) return;
+    BeginShadowPass(light, shader);
+    glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(drawCmdsArena->offset() / sizeof(DrawElementsIndirectCommand)), 0);
+    rendererStats.drawCalls++;
+}
+
+void Renderer::EndShadowPass() {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void Renderer::BindShadowMap(Shader &shader) {
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, m_depthMap);
+    shader.setInt("shadowMap", 1);
+}
+
+void Renderer::BeginScenePass(Shader &shader, int screenWidth, int screenHeight) {
+    glViewport(0, 0, screenWidth, screenHeight);
+    glClearColor(0.2f, 0.3f, 0.4f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
+    shader.use();
+    shader.setMat4("m_lightSpaceMatrix", m_lightSpaceMatrix);
+    BindShadowMap(shader);
+}
+
+void Renderer::Submit(Shader &shader, int screenWidth, int screenHeight, glm::mat4 view, glm::mat4 projection, glm::vec3 camPos, Light& light) {
+    GLsizei cmdCount = static_cast<GLsizei>(drawCmdsArena->offset() / sizeof(DrawElementsIndirectCommand));
+    if (cmdCount == 0) return;
+    BeginScenePass(shader, screenWidth, screenHeight);
+    shader.setMat4("view", view);
+    shader.setMat4("projection", projection);
+    shader.setVec3("viewPos", camPos);
+
+    shader.setVec3("light.position", light.position);
+    shader.setVec3("light.color", light.color);
+    shader.setVec3("light.direction", light.direction);
+    shader.setFloat("light.intensity", light.intensity);
+    glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(drawCmdsArena->offset() / sizeof(DrawElementsIndirectCommand)), 0);
+    rendererStats.drawCalls++;
 }

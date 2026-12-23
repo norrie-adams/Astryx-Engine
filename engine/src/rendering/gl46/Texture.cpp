@@ -43,9 +43,8 @@ Texture::Texture(const std::string &filePath) {
         glTextureParameteri(ID, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
         // Locks texture state
-        GLuint64 textureHandle = glGetTextureHandleARB(ID);
-        m_textureHandles[ID] = textureHandle;
-        glMakeTextureHandleResidentARB(textureHandle);
+        gl46handle = glGetTextureHandleARB(ID);
+        glMakeTextureHandleResidentARB(gl46handle);
 
     } else {
         Log::Error("Failed to load texture at path: ", filePath);
@@ -55,10 +54,8 @@ Texture::Texture(const std::string &filePath) {
 }
 
 Texture::~Texture() {
-    auto it = m_textureHandles.find(ID);
-    if (it != m_textureHandles.end()) {
-        glMakeTextureHandleNonResidentARB(it->second);
-        m_textureHandles.erase(it);
+    if (gl46handle != 0) {
+        glMakeTextureHandleNonResidentARB(gl46handle);
     }
     glDeleteTextures(1, &ID);
 }

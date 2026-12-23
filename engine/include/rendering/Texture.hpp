@@ -15,7 +15,8 @@ public:
     int height = 0;
     int nrChannels = 0;
 
+    GLuint64 gl46handle;
+
 private:
     unsigned int ID;
-    std::unordered_map<GLuint, GLuint64> m_textureHandles;
 };

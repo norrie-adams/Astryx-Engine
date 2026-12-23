@@ -38,22 +38,25 @@ assetHash AssetManager::registerModel(std::string &filePath) {
         auto it = m_gl46Models.find(assetHash);
         if (it != m_gl46Models.end()) {
             return assetHash;
-        };
+        }
 
         m_modelFilePaths[assetHash] = filePath;
 
         AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
-        glBufferSubData(m_Renderer.m_gl46_ultraVBO, m_Renderer.m_gl46_vertexOffset * 8 * sizeof(float), model.vertexCount * sizeof(float), model.vertices);
-        glBufferSubData(m_Renderer.m_gl46_ultraEBO, m_Renderer.m_gl46_indexOffset * sizeof(unsigned int), model.indexCount * sizeof(unsigned int), model.indices);
+        float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
+
+        glNamedBufferSubData(m_Renderer.m_gl46_ultraVBO, m_Renderer.m_gl46_vertexOffset * 8 * sizeof(float), model.vertexCount * 8 * sizeof(float), modelData);
+
+        glNamedBufferSubData(m_Renderer.m_gl46_ultraEBO, m_Renderer.m_gl46_indexOffset * sizeof(unsigned int), model.indexCount * sizeof(unsigned int), model.indices);
 
         m_gl46Models[assetHash] = gl46_MeshHandle{
-            .indexCount = static_cast<unsigned int>(model.indexCount),
-            .indexOffest = m_Renderer.m_gl46_indexOffset,
-            .vertexOffset = static_cast<int>(m_Renderer.m_gl46_indexOffset)
+            .indexCount   = static_cast<unsigned int>(model.indexCount),
+            .indexOffest  = m_Renderer.m_gl46_indexOffset,
+            .vertexOffset = static_cast<int>(m_Renderer.m_gl46_vertexOffset)
         };
 
-        m_Renderer.m_gl46_indexOffset += model.indexCount;
-        m_Renderer.m_gl46_indexOffset += model.vertexCount;
+        m_Renderer.m_gl46_indexOffset  += model.indexCount;
+        m_Renderer.m_gl46_vertexOffset += model.vertexCount;
     #else
         auto it = m_gl33Models.find(assetHash);
         if (it != m_gl33Models.end()) {
@@ -86,7 +89,7 @@ assetHash AssetManager::registerTexture(std::string filePath) {
 }
 
 #ifdef ASTRYX_USE_OPENGL_46
-gl46_MeshHandle* AssetManager::getMesh(assetHash hash) {
+gl46_MeshHandle* AssetManager::getgl46_MeshHandle(assetHash hash) {
     auto it = m_gl46Models.find(hash);
     if (it != m_gl46Models.end()) {
         return &it->second;
