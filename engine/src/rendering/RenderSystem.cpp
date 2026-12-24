@@ -16,8 +16,13 @@
 
 RenderSystem::RenderSystem(std::shared_ptr<Registry> registry, AssetManager& assetManager, Camera& camera, PerformanceLevel level, ArenaAllocator& allocator, uint32_t maxEntites) 
         : System(registry, allocator, level, maxEntites), m_AssetManager(assetManager), m_Camera(camera) {
-            m_sceneShader = std::make_unique<Shader>("assets/shaders/main.vert", "assets/shaders/main.frag");
-            m_shadowShader = std::make_unique<Shader>("assets/shaders/shadow_map.vert", "assets/shaders/shadow_map.frag");
+            #ifdef ASTRYX_USE_OPENGL_46
+            m_sceneShader = std::make_unique<Shader>("assets/shaders/gl46/main.vert", "assets/shaders/gl46/main.frag");
+            m_shadowShader = std::make_unique<Shader>("assets/shaders/gl46/shadow_map.vert", "assets/shaders/gl46/shadow_map.frag");
+            #else
+            m_sceneShader = std::make_unique<Shader>("assets/shaders/gl33/main.vert", "assets/shaders/gl33/main.frag");
+            m_shadowShader = std::make_unique<Shader>("assets/shaders/gl33/shadow_map.vert", "assets/shaders/gl33/shadow_map.frag");
+            #endif
             // Render-specific storage (OpenGL 4.6)
             #ifdef ASTRYX_USE_OPENGL_46
             switch (level) {
