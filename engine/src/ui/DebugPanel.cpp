@@ -4,6 +4,7 @@
 #include "scene/Registry.hpp"
 #include "ecs/components/Components.hpp"
 #include "stats/renderer/RendererStats.hpp"
+#include "stats/ecs/entites.hpp"
 #include "core/Application.hpp"
 #include "glad/glad.h"
 #include "core/Log.hpp"
@@ -23,7 +24,9 @@ void UIManager::drawDebugPanel() {
 
     ImGui::Text("Application Draw Calls (Per Frame): %u", 
                 rendererStats.drawCalls);
-                    
+                
+    ImGui::Text("Entity Count: %u", ecsStats.entityCount);
+
     ImGui::Separator();
         
     const GLubyte* renderAPIVersion = glGetString(GL_VERSION);
@@ -40,18 +43,24 @@ void UIManager::drawDebugPanel() {
     if(ImGui::Button("Add Cube")) {
         Log::Info("Created Cube");
         uint32_t cube = m_Registry->createEntity();
+        if (cubeCount > 0 && cubeCount % 10 == 0) {
+            yOffset += 5.0f;
+            stepX = -stepX;    // Flip direction (+5.0f <-> -5.0f)
+            xOffset += stepX;  // Step back in line with the column below
+        }
         m_Registry->addComponent<Transform>(cube, Transform{
-        .position = glm::vec3(xOffset, 0.0f, 0.0f),
+        .position = glm::vec3(xOffset, yOffset, 0.0f),
         .rotation = glm::vec3(0.0f, 45.0f, 0.0f),
         .scale = glm::vec3(1.0f)
         });
-        xOffset += 5.0f; // Increase offset of each cube
+        xOffset += stepX; // Increase offset of each cube
         m_Registry->addComponent<MeshRenderer>(cube, MeshRenderer{
             .modelFilePath = std::string("assets/models/engine_cube.obj")
         });
         m_Registry->addComponent<TextureComponent>(cube, TextureComponent{
             .textureFilePath = std::string("assets/textures/checkerboard.jpg")
         });
+        cubeCount++;
     };
 
     if(ImGui::Button("Shutdown")) {

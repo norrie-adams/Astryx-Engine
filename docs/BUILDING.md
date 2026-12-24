@@ -45,7 +45,10 @@ cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=$PATH_TO_VCPKG/vcpkg/scripts/buildsys
 
 This runs the vcpkg setup (installing dependencies), and configures CMake.
 
-4. After this, run the build command. Run this whenver you want to build the project:
+> [!WARNING]
+> Because we have upgraded to OpenGL 4.6, this engine **no longer** works on macOS. Astryx does support OpenGL 3.3 however. So if you are running on older hardware or macOS, add the -DASTRYX_USE_OPENGL_46=OFF flag. 
+
+4. After this, run the build command. Run this whenever you want to build the project:
 
 ```bash
 cmake --build build
@@ -53,6 +56,14 @@ cmake --build build
 
 5. To launch the engine:
 
+> [!NOTE]
+> (It's another OpenGL 4.6 thing) Because Intel never updated there graphics drivers, we have to use the Mesa Vulkan Driver for bindless texutre support. So when launching the engine, use the following command: 
+```bash
+MESA_LOADER_DRIVER_OVERRIDE=zink ./build/sandbox/AstryxSandbox
+```
+
 ```bash
 ./build/sandbox/AstryxSandbox
 ```
+
+

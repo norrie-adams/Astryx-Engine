@@ -15,6 +15,7 @@
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
+#include <cstddef>
 
 void Renderer::CreateShadowMap() {
     glGenFramebuffers(1, &m_depthMapFBO);
@@ -38,7 +39,7 @@ void Renderer::CreateShadowMap() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void Renderer::Init() { 
+void Renderer::Init(uint32_t maxObjects) { 
     glEnable(GL_DEPTH_TEST); 
     CreateShadowMap();
 }

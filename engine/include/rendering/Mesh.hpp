@@ -1,13 +1,24 @@
 #pragma once
 #include <glad/glad.h>
 
-class Mesh
-{
+struct gl46_MeshHandle {
+    unsigned int indexCount = 0;
+    unsigned int indexOffest = 0; // Starting EBO offset
+    int vertexOffset = 0; // Starting VBO offset
+};
+
+class Mesh {
 public:
-    Mesh(float *vertices, unsigned int vertexCount);
+    Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, unsigned int indexCount);
+    ~Mesh();
+
+    // Prevents double deletion of GPU buffers
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(Mesh&) = delete;
+
     void draw();
 
 private:
-    unsigned int VAO, VBO;
-    unsigned int count;
+    GLuint VAO, VBO, EBO;
+    GLuint count;
 };

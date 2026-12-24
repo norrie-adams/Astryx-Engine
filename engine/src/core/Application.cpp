@@ -33,6 +33,7 @@
 #include "ui/UIManager.hpp"
 #include "scene/Registry.hpp"
 #include "asset/AssetManager.hpp"
+#include "stats/ecs/entites.hpp"
 
 // Globals
 std::shared_ptr<Registry> g_Registry = nullptr;
@@ -92,7 +93,7 @@ void Application::toggleInputMode(GLFWwindow* window) {
     };
 }
 
-Application::Application() {}
+Application::Application() : m_ArenaAllocator(), m_Renderer(m_ArenaAllocator) {}
 
 void Application::shutdown() {
     if (s_Window) {
@@ -140,8 +141,14 @@ bool Application::init()
         return false;
     }
 
+#ifdef ASTRYX_USE_OPENGL_46
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+#else
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+#endif
+
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     s_Window = glfwCreateWindow(800, 600, "Astryx Engine", NULL, NULL);
@@ -162,6 +169,15 @@ bool Application::init()
         return false;
     }
 
+    glEnable(GL_DEBUG_OUTPUT);
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    glDebugMessageCallback([](GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
+        if (severity != GL_DEBUG_SEVERITY_NOTIFICATION) {
+            Log::Error("OpenGL Debug [", id, "]: ", message);
+        }
+        }, nullptr);
+
+
     PerformanceLevel level = DefaultPerformanceLevel;
     switch(level) {
         case PerformanceLevel::Low:
@@ -179,7 +195,7 @@ bool Application::init()
     }
 
     g_Registry = std::make_shared<Registry>(m_ArenaAllocator, maxEntites);
-    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator);
+    g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator, m_Renderer);
     g_Camera = std::make_unique<Camera>();
     glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
@@ -212,7 +228,11 @@ bool Application::init()
     ImGui_ImplGlfw_InitForOpenGL(s_Window, false);
 
     glViewport(0, 0, 800, 600);
-    m_Renderer.Init();
+    #ifdef ASTRYX_USE_OPENGL_46
+    m_Renderer.Init(maxEntites, level);
+    #else
+    m_Renderer.Init(maxEntites);
+    #endif
     m_uiManager = std::make_unique<UIManager>(g_Registry);
     m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator, maxEntites);
     g_AssetManager->init(g_Registry);  
