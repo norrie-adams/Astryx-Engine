@@ -47,7 +47,7 @@ void Camera::processInput(GLFWwindow* window, float deltaTime)
         return; 
     }
 
-    float speed = 2.0f * deltaTime;
+    float speed = 5.0f * deltaTime;
     if (Input::isKeyPressed(GLFW_KEY_W)) {
         position += front * speed;
     }
