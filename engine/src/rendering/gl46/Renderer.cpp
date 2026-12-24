@@ -98,6 +98,10 @@ void Renderer::uploadObjectData(ArenaID ssboObjectStorageID, ArenaID drawCommand
     // Binds VAO and Indirect Buffer
     glBindVertexArray(m_gl46_VAO);
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, m_gl46_indirectBuffer);
+
+    // Rebind base every frame to not get overwritten
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_gl46_objectSSBO);
+    Log::Status("Uploading ", drawCmdsArena->offset() / sizeof(DrawElementsIndirectCommand), " commands, VBO offset: ", m_gl46_vertexOffset);
 }
 
 void Renderer::BeginShadowPass(Light &light, Shader &shader) {

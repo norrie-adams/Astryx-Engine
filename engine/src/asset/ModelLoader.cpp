@@ -57,6 +57,9 @@ ModelData loadModel(const std::string &filename, ArenaAllocator& allocator, Aren
     std::size_t faceCapacity = 0;
     countNode(scene->mRootNode, scene, vertexCapacity, faceCapacity);
 
+    data.vertexCount = vertexCapacity;
+    data.indexCount = 0;
+
     data.vertices = static_cast<Vertex*>(allocator.m_Arenas[id].arena->allocate(sizeof(Vertex) * vertexCapacity, alignof(Vertex)));
     data.normals = static_cast<Normal*>(allocator.m_Arenas[id].arena->allocate(sizeof(Normal) * vertexCapacity, alignof(Normal)));
     data.texCoords = static_cast<TexCoord*>(allocator.m_Arenas[id].arena->allocate(sizeof(TexCoord) * vertexCapacity, alignof(TexCoord)));

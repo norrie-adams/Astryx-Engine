@@ -4,6 +4,7 @@
 #include "scene/Registry.hpp"
 #include "ecs/components/Components.hpp"
 #include "stats/renderer/RendererStats.hpp"
+#include "stats/ecs/entites.hpp"
 #include "core/Application.hpp"
 #include "glad/glad.h"
 #include "core/Log.hpp"
@@ -23,7 +24,9 @@ void UIManager::drawDebugPanel() {
 
     ImGui::Text("Application Draw Calls (Per Frame): %u", 
                 rendererStats.drawCalls);
-                    
+                
+    ImGui::Text("Entity Count: %u", ecsStats.entityCount);
+
     ImGui::Separator();
         
     const GLubyte* renderAPIVersion = glGetString(GL_VERSION);

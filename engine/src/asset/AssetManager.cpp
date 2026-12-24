@@ -45,6 +45,9 @@ assetHash AssetManager::registerModel(std::string &filePath) {
         AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
         float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
 
+        Log::Info("Model Vertex Count: ", model.vertexCount);
+        Log::Info("Model Index Count: ", model.indexCount);
+
         glNamedBufferSubData(m_Renderer.m_gl46_ultraVBO, m_Renderer.m_gl46_vertexOffset * 8 * sizeof(float), model.vertexCount * 8 * sizeof(float), modelData);
 
         glNamedBufferSubData(m_Renderer.m_gl46_ultraEBO, m_Renderer.m_gl46_indexOffset * sizeof(unsigned int), model.indexCount * sizeof(unsigned int), model.indices);

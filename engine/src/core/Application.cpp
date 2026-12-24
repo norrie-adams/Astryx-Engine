@@ -33,6 +33,7 @@
 #include "ui/UIManager.hpp"
 #include "scene/Registry.hpp"
 #include "asset/AssetManager.hpp"
+#include "stats/ecs/entites.hpp"
 
 // Globals
 std::shared_ptr<Registry> g_Registry = nullptr;
@@ -167,6 +168,15 @@ bool Application::init()
         Log::Fatal("Failed to initialize GLAD");
         return false;
     }
+
+    glEnable(GL_DEBUG_OUTPUT);
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    glDebugMessageCallback([](GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
+        if (severity != GL_DEBUG_SEVERITY_NOTIFICATION) {
+            Log::Error("OpenGL Debug [", id, "]: ", message);
+        }
+        }, nullptr);
+
 
     PerformanceLevel level = DefaultPerformanceLevel;
     switch(level) {
