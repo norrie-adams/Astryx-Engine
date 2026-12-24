@@ -15,7 +15,9 @@ public:
     int height = 0;
     int nrChannels = 0;
 
+    #ifdef ASTRYX_USE_OPENGL_46
     GLuint64 gl46handle;
+    #endif
 
 private:
     unsigned int ID;

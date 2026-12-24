@@ -24,7 +24,7 @@
 Mesh::Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, unsigned int indexCount)
 {
     // Each vertex = 8 floats: 3 position + 2 UV + 3 Normal
-    count = vertexCount / 8;
+    count = indexCount;
 
     // Create VAO and VBO
     glGenVertexArrays(1, &VAO);
@@ -58,6 +58,7 @@ Mesh::Mesh(float *vertices, unsigned int vertexCount, unsigned int *indices, uns
 Mesh::~Mesh() {
     GLuint buffers[] = {VBO, EBO};
     glDeleteBuffers(2, buffers);
+    glDeleteVertexArrays(1, &VAO);
 }
 
 // Renders mesh using triangles

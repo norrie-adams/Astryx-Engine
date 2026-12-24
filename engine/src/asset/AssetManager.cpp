@@ -69,7 +69,7 @@ assetHash AssetManager::registerModel(std::string &filePath) {
 
         AssetLoader::ModelData model = AssetLoader::loadModel(filePath, m_Allocator, modelDataArenaID);
         float* modelData = AssetLoader::buildMeshData(model, m_Allocator, modelDataArenaID);
-        m_Models[assetHash] = std::make_unique<Mesh>(modelData, static_cast<int>(model.vertexCount * 8), model.indices, static_cast<unsigned int>(model.indexCount));
+        m_gl33Models[assetHash] = std::make_unique<Mesh>(modelData, static_cast<int>(model.vertexCount * 8), model.indices, static_cast<unsigned int>(model.indexCount));
 
     #endif
     m_Allocator.resetArena(modelDataArenaID);

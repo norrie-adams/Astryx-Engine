@@ -228,7 +228,11 @@ bool Application::init()
     ImGui_ImplGlfw_InitForOpenGL(s_Window, false);
 
     glViewport(0, 0, 800, 600);
+    #ifdef ASTRYX_USE_OPENGL_46
     m_Renderer.Init(maxEntites, level);
+    #else
+    m_Renderer.Init(maxEntites);
+    #endif
     m_uiManager = std::make_unique<UIManager>(g_Registry);
     m_renderSystem = std::make_unique<RenderSystem>(g_Registry, *g_AssetManager, *g_Camera, level, m_ArenaAllocator, maxEntites);
     g_AssetManager->init(g_Registry);  
