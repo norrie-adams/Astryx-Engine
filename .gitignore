@@ -1,5 +1,7 @@
 build/
 out/
+result
+result-*
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
