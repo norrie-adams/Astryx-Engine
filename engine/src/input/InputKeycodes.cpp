@@ -46,6 +46,7 @@ const std::unordered_map<std::string, int> InputKeycodes::glfwKeyMaps = {
     {"X", GLFW_KEY_X},
     {"Y", GLFW_KEY_Y},
     {"Z", GLFW_KEY_Z},
+
     // Lowercase letter aliases
     {"a", GLFW_KEY_A},
     {"b", GLFW_KEY_B},

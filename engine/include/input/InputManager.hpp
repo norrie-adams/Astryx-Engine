@@ -17,5 +17,6 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(InputData, xaxisChange, yaxisCha
 
 class InputManager {
     public:
+        void from_json(const json& json, InputData& data);
         InputData parseUserInput();
 };
