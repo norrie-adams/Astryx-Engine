@@ -6,7 +6,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 
 if(ASTRYX_USE_OPENGL_46)
     set(RENDERING_BACKEND_SOURCE
-    ${CMAKE_CURRNET_SOURCE_DIR}src/rendering/gl46/Renderer.cpp 
+    ${CMAKE_CURRNET_SOURCE_DIR}/src/rendering/gl46/Renderer.cpp 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Shader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Texture.cpp)
@@ -35,6 +35,8 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/MeshRenderer.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/TextureComponent.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/Transform.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/input/InputKeycodes.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/input/InputManager.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/Arena.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/ArenaAllocator.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rendering/Camera.hpp
@@ -57,6 +59,8 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Input.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ecs/System.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/input/InputKeycodes.cpp 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/input/InputManager.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/Arena.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/ArenaAllocator.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Camera.cpp
