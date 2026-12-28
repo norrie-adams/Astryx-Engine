@@ -2,6 +2,7 @@ find_package(glfw3 CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 if(ASTRYX_USE_OPENGL_46)
     set(RENDERING_BACKEND_SOURCE
@@ -90,6 +91,7 @@ target_link_libraries(Engine PUBLIC
     assimp::assimp
     imgui::imgui
     OpenGL::GL
+    nlohmann_json::nlohmann_json
 )
 
 file(COPY "${CMAKE_SOURCE_DIR}/assets" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
