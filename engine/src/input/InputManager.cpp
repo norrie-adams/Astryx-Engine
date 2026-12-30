@@ -1,9 +1,10 @@
 #include "input/InputManager.hpp"
 #include "input/InputKeycodes.hpp"
+#include "core/Settings.hpp"
 #include "core/Log.hpp"
 #include <fstream>
 
-void InputManager::from_json(const json& json, InputData& data) {
+void from_json(const json& json, InputData& data) {
     data.xaxisChange = json.value("xaxisChange", 0.0f);
     data.yaxisChange = json.value("yaxisChange", 0.0f);
     data.zaxisChange = json.value("zaxisChange", 0.0f);
@@ -26,14 +27,44 @@ InputData InputManager::parseUserInput() {
     json data = json::parse(input, nullptr, false);
     if (data.is_discarded() || !data.is_object()) {
         Log::Error("Invalid user input JSON Syntax");
-        return InputData{}; 
+        return InputData{};
     }
 
     try {
+        InputData result = data.get<InputData>();
         Log::Info("Successfully Parsed User Input");
         Log::Info("Guys, this JSON guy is here again");
-        return data.get<InputData>();
-    } catch (const json::exception&) {
-        return InputData{}; 
+        return result;
+    } catch (const json::exception& exception) {
+        Log::Error(exception.what());
+        return InputData{};
+    }
+}
+
+bool InputManager::init(GLFWwindow* window) {
+    if (!window) {
+        Log::Error("There isn't a window to update input on");
+        return false;
+    }
+    glfwSetKeyCallback(window, keyCallback);
+    m_KeyStates.reset();
+
+    // 50 different input configurations, realistically won't need more
+    m_inputdataArenaID = m_Allocator.createArena(sizeof(InputData) * maxInputConfigNum, ArenaLifetime::Scene);
+    return true;
+}
+
+bool InputManager::isKeyPressed(int keycode) {
+    if (keycode < 0 || keycode > GLFW_KEY_LAST) return false;
+    return m_KeyStates.test(keycode);
+}
+
+void InputManager::keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+    if (key < 0 || key > GLFW_KEY_LAST) return;
+
+    if (action == GLFW_PRESS) {
+        m_KeyStates.set(key, true);
+    } else if (action == GLFW_RELEASE) {
+        m_KeyStates.set(key, false);
     }
 }

@@ -74,6 +74,8 @@ const std::unordered_map<std::string, int> InputKeycodes::glfwKeyMaps = {
     {"x", GLFW_KEY_X},
     {"y", GLFW_KEY_Y},
     {"z", GLFW_KEY_Z},
+
+    // Bracket
     {"LEFT_BRACKET", GLFW_KEY_LEFT_BRACKET},
     {"BACKSLASH", GLFW_KEY_BACKSLASH},
     {"RIGHT_BRACKET", GLFW_KEY_RIGHT_BRACKET},

@@ -2,6 +2,8 @@
 #include <nlohmann/json.hpp>
 #include <GLFW/glfw3.h>
 #include <string>
+#include <bitset>
+#include "memory/ArenaAllocator.hpp"
 
 using json = nlohmann::json; 
 
@@ -13,10 +15,19 @@ struct InputData {
     float zaxisChange = 0.0f;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(InputData, xaxisChange, yaxisChange, zaxisChange)
+void from_json(const json& json, InputData& data);
 
 class InputManager {
     public:
-        void from_json(const json& json, InputData& data);
+        InputManager(ArenaAllocator& allocator) : m_Allocator(allocator) {};
         InputData parseUserInput();
+        bool init(GLFWwindow *window);
+        static bool isKeyPressed(int keycode);
+        static void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods);
+
+    private:
+        inline static std::bitset<GLFW_KEY_LAST + 1> m_KeyStates;
+        InputData* inputConfigurations = nullptr; 
+        ArenaID m_inputdataArenaID; 
+        ArenaAllocator& m_Allocator;
 };

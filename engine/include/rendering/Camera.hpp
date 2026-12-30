@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include "input/InputManager.hpp"
 
 class Camera
 {
@@ -11,7 +12,7 @@ public:
 
     glm::mat4 getViewMatrix();
 
-    void processInput(GLFWwindow* window, float deltaTime);
+    void processInput(GLFWwindow* window, float deltaTime, InputData inputData);
     void processMouseMovement(float xoffset, float yoffset);
 
     glm::vec3 getPosition() const { return position; } 

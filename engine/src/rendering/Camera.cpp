@@ -12,8 +12,8 @@
 // - Generates view matrix using glm::lookAt
 // - Movement is frame-rate independent using deltaTime
 
-#include "core/Input.hpp"
 #include "rendering/Camera.hpp"
+#include "input/InputManager.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 // Starting Camera Position
@@ -33,7 +33,7 @@ Camera::Camera()
 glm::mat4 Camera::getViewMatrix() { return glm::lookAt(position, position + front, up); }
 
 // Polls input and applies transform
-void Camera::processInput(GLFWwindow* window, float deltaTime)
+void Camera::processInput(GLFWwindow* window, float deltaTime, InputData inputData)
 {
    bool tabPressed = (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS);
 
@@ -48,18 +48,8 @@ void Camera::processInput(GLFWwindow* window, float deltaTime)
     }
 
     float speed = 5.0f * deltaTime;
-    if (Input::isKeyPressed(GLFW_KEY_W)) {
-        position += front * speed;
-    }
-    if (Input::isKeyPressed(GLFW_KEY_S)) {
-        position -= front * speed;
-    }
-    glm::vec3 right = glm::normalize(glm::cross(front, worldUp));
-    if (Input::isKeyPressed(GLFW_KEY_A)) {
-        position -= right * speed;
-    }
-    if (Input::isKeyPressed(GLFW_KEY_D)) {
-        position += right * speed;
+    if (InputManager::isKeyPressed(inputData.key)) {
+        
     }
 }
 
