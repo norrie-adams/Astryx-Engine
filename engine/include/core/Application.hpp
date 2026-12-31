@@ -12,6 +12,7 @@
 #include "rendering/Renderer.hpp"
 #include "rendering/RenderSystem.hpp"
 #include "ui/UIManager.hpp"
+#include "input/InputManager.hpp"
 #include "Settings.hpp"
 
 // Standard Library
@@ -45,8 +46,10 @@ private:
     std::unique_ptr<Camera> g_Camera;
     std::unique_ptr<UIManager> m_uiManager;
     std::unique_ptr<RenderSystem> m_renderSystem;
+    std::unique_ptr<InputManager> m_inputManager;
     Renderer m_Renderer;
 	ArenaAllocator m_ArenaAllocator;
+    ArenaID m_inputConfigArenaID;
 
     int m_FramebufferWidth = 800;
     int m_FramebufferHeight = 600;

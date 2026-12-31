@@ -22,7 +22,6 @@
 
 #include "core/Application.hpp"
 #include "asset/ModelLoader.hpp"
-#include "core/Input.hpp"
 #include "core/Log.hpp"
 #include "core/Settings.hpp"
 #include "rendering/Camera.hpp"
@@ -52,7 +51,7 @@ void mouse_callback(GLFWwindow *window, double xposIn, double yposIn)
     ImGui_ImplGlfw_CursorPosCallback(window, xposIn, yposIn);
     Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
     if(!camera) {
-        Log::Error("Camera is null, so you can't look around! Its okay you can just mess around with the UI its interesting enough...");
+        Log::Error("Camera is (somehow) null, so you can't look around! Its okay you can just mess around with the UI its interesting enough...");
     }
 
     if (camera && camera->isMenuOpen()) {
@@ -130,6 +129,7 @@ Application::~Application()
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Scene);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Engine);
+    Log::Info("Successfully shutdown engine. Hope to see you soon again!");
 }
 
 // Initializes GLFW, OpenGL context, input system, renderer, and assets
@@ -197,15 +197,17 @@ bool Application::init()
     g_Registry = std::make_shared<Registry>(m_ArenaAllocator, maxEntites);
     g_AssetManager = std::make_shared<AssetManager>(m_ArenaAllocator, m_Renderer);
     g_Camera = std::make_unique<Camera>();
+    m_inputManager = std::make_unique<InputManager>(m_ArenaAllocator);
     glfwSetWindowUserPointer(s_Window, g_Camera.get());
 
-    Input::init(s_Window);
+    m_inputConfigArenaID = m_inputManager->init(s_Window);
+    m_inputManager->parseUserInput();
     
     // Sets keybinds since ImGui doesn't do it for us
     glfwSetMouseButtonCallback(s_Window, [](GLFWwindow* w, int b, int a, int m) { ImGui_ImplGlfw_MouseButtonCallback(w, b, a, m); });
     glfwSetScrollCallback(s_Window, [](GLFWwindow* w, double x, double y) { ImGui_ImplGlfw_ScrollCallback(w, x, y); });
     glfwSetKeyCallback(s_Window, [](GLFWwindow* w, int k, int s, int a, int m) { 
-        Input::keyCallback(w, k, s, a, m);         
+        InputManager::keyCallback(w, k, s, a, m);         
         ImGui_ImplGlfw_KeyCallback(w, k, s, a, m); 
     });
     glfwSetCharCallback(s_Window, [](GLFWwindow* w, unsigned int c) { ImGui_ImplGlfw_CharCallback(w, c); });
@@ -267,7 +269,7 @@ void Application::run()
         glViewport(0, 0, m_FramebufferWidth, m_FramebufferHeight);
 
         // Input
-        g_Camera->processInput(s_Window, deltaTime);
+        g_Camera->processInput(s_Window, deltaTime, m_inputConfigArenaID, m_ArenaAllocator);
         toggleInputMode(s_Window);
 
         // RenderFrame

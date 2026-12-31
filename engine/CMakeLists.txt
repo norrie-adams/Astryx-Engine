@@ -23,7 +23,6 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/ModelLoader.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/TextureLoader.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Application.hpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Input.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Log.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Helpers.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Settings.hpp
@@ -56,7 +55,6 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/ModelLoader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/TextureLoader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Application.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Input.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ecs/System.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/input/InputKeycodes.cpp 

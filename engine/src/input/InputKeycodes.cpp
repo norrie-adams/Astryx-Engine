@@ -47,34 +47,6 @@ const std::unordered_map<std::string, int> InputKeycodes::glfwKeyMaps = {
     {"Y", GLFW_KEY_Y},
     {"Z", GLFW_KEY_Z},
 
-    // Lowercase letter aliases
-    {"a", GLFW_KEY_A},
-    {"b", GLFW_KEY_B},
-    {"c", GLFW_KEY_C},
-    {"d", GLFW_KEY_D},
-    {"e", GLFW_KEY_E},
-    {"f", GLFW_KEY_F},
-    {"g", GLFW_KEY_G},
-    {"h", GLFW_KEY_H},
-    {"i", GLFW_KEY_I},
-    {"j", GLFW_KEY_J},
-    {"k", GLFW_KEY_K},
-    {"l", GLFW_KEY_L},
-    {"m", GLFW_KEY_M},
-    {"n", GLFW_KEY_N},
-    {"o", GLFW_KEY_O},
-    {"p", GLFW_KEY_P},
-    {"q", GLFW_KEY_Q},
-    {"r", GLFW_KEY_R},
-    {"s", GLFW_KEY_S},
-    {"t", GLFW_KEY_T},
-    {"u", GLFW_KEY_U},
-    {"v", GLFW_KEY_V},
-    {"w", GLFW_KEY_W},
-    {"x", GLFW_KEY_X},
-    {"y", GLFW_KEY_Y},
-    {"z", GLFW_KEY_Z},
-
     // Bracket
     {"LEFT_BRACKET", GLFW_KEY_LEFT_BRACKET},
     {"BACKSLASH", GLFW_KEY_BACKSLASH},
@@ -163,5 +135,31 @@ const std::unordered_map<std::string, int> InputKeycodes::glfwKeyMaps = {
     {"RIGHT_CONTROL", GLFW_KEY_RIGHT_CONTROL},
     {"RIGHT_ALT", GLFW_KEY_RIGHT_ALT},
     {"RIGHT_SUPER", GLFW_KEY_RIGHT_SUPER},
-    {"MENU", GLFW_KEY_MENU}
+    {"MENU", GLFW_KEY_MENU},
+
+    // Generic modifier aliases (defaulting to left-side keys)
+    {"SHIFT", GLFW_KEY_LEFT_SHIFT},
+    {"CONTROL", GLFW_KEY_LEFT_CONTROL},
+    {"CTRL", GLFW_KEY_LEFT_CONTROL},
+    {"ALT", GLFW_KEY_LEFT_ALT},
+    {"SUPER", GLFW_KEY_LEFT_SUPER},
+
+    // Mouse buttons
+    {"MOUSE_BUTTON_1", GLFW_MOUSE_BUTTON_1},
+    {"MOUSE_BUTTON_2", GLFW_MOUSE_BUTTON_2},
+    {"MOUSE_BUTTON_3", GLFW_MOUSE_BUTTON_3},
+    {"MOUSE_BUTTON_4", GLFW_MOUSE_BUTTON_4},
+    {"MOUSE_BUTTON_5", GLFW_MOUSE_BUTTON_5},
+    {"MOUSE_BUTTON_6", GLFW_MOUSE_BUTTON_6},
+    {"MOUSE_BUTTON_7", GLFW_MOUSE_BUTTON_7},
+    {"MOUSE_BUTTON_8", GLFW_MOUSE_BUTTON_8},
+
+    // Mouse button aliases
+    {"MOUSE_LEFT", GLFW_MOUSE_BUTTON_LEFT},
+    {"MOUSE_RIGHT", GLFW_MOUSE_BUTTON_RIGHT},
+    {"MOUSE_MIDDLE", GLFW_MOUSE_BUTTON_MIDDLE},
+    {"LMB", GLFW_MOUSE_BUTTON_LEFT},
+    {"RMB", GLFW_MOUSE_BUTTON_RIGHT},
+    {"MMB", GLFW_MOUSE_BUTTON_MIDDLE}
 };
+
