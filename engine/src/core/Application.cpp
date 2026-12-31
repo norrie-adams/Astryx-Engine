@@ -129,7 +129,7 @@ Application::~Application()
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Frame);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Scene);
     m_ArenaAllocator.resetByLifetime(ArenaLifetime::Engine);
-    Log::Info("Successfully shutdown engine. Hope to see you soon again!");
+    Log::Info("Successfully shutdown engine");
 }
 
 // Initializes GLFW, OpenGL context, input system, renderer, and assets
@@ -169,6 +169,7 @@ bool Application::init()
         return false;
     }
 
+    #ifdef ASTRYX_USE_OPENGL_46
     glEnable(GL_DEBUG_OUTPUT);
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glDebugMessageCallback([](GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
@@ -176,7 +177,7 @@ bool Application::init()
             Log::Error("OpenGL Debug [", id, "]: ", message);
         }
         }, nullptr);
-
+    #endif
 
     PerformanceLevel level = DefaultPerformanceLevel;
     switch(level) {
@@ -203,18 +204,6 @@ bool Application::init()
     m_inputConfigArenaID = m_inputManager->init(s_Window);
     m_inputManager->parseUserInput();
     
-    // Sets keybinds since ImGui doesn't do it for us
-    glfwSetMouseButtonCallback(s_Window, [](GLFWwindow* w, int b, int a, int m) { ImGui_ImplGlfw_MouseButtonCallback(w, b, a, m); });
-    glfwSetScrollCallback(s_Window, [](GLFWwindow* w, double x, double y) { ImGui_ImplGlfw_ScrollCallback(w, x, y); });
-    glfwSetKeyCallback(s_Window, [](GLFWwindow* w, int k, int s, int a, int m) { 
-        InputManager::keyCallback(w, k, s, a, m);         
-        ImGui_ImplGlfw_KeyCallback(w, k, s, a, m); 
-    });
-    glfwSetCharCallback(s_Window, [](GLFWwindow* w, unsigned int c) { ImGui_ImplGlfw_CharCallback(w, c); });
-    
-    glfwSetInputMode(s_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    glfwSetCursorPosCallback(s_Window, ::mouse_callback);
-
     // Initialize Dear ImGui
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -226,8 +215,19 @@ bool Application::init()
 
     // Setup Platform/Renderer backends
     ImGui_ImplOpenGL3_Init("#version 330");  
-    // Install ImGui callbacks after the engine callbacks so it chains to them.
     ImGui_ImplGlfw_InitForOpenGL(s_Window, false);
+
+    // Sets keybinds since ImGui doesn't do it for us
+    glfwSetMouseButtonCallback(s_Window, [](GLFWwindow* w, int b, int a, int m) { ImGui_ImplGlfw_MouseButtonCallback(w, b, a, m); });
+    glfwSetScrollCallback(s_Window, [](GLFWwindow* w, double x, double y) { ImGui_ImplGlfw_ScrollCallback(w, x, y); });
+    glfwSetKeyCallback(s_Window, [](GLFWwindow* w, int k, int s, int a, int m) { 
+        InputManager::keyCallback(w, k, s, a, m);         
+        ImGui_ImplGlfw_KeyCallback(w, k, s, a, m); 
+    });
+    glfwSetCharCallback(s_Window, [](GLFWwindow* w, unsigned int c) { ImGui_ImplGlfw_CharCallback(w, c); });
+    
+    glfwSetInputMode(s_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetCursorPosCallback(s_Window, ::mouse_callback);
 
     glViewport(0, 0, 800, 600);
     #ifdef ASTRYX_USE_OPENGL_46
