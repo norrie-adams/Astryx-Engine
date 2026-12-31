@@ -9,3 +9,5 @@ enum class PerformanceLevel : uint8_t {
 };
 
 constexpr PerformanceLevel DefaultPerformanceLevel = PerformanceLevel::Medium;
+
+constexpr int maxInputConfigNum = 50;

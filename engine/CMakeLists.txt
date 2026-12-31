@@ -2,10 +2,11 @@ find_package(glfw3 CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 if(ASTRYX_USE_OPENGL_46)
     set(RENDERING_BACKEND_SOURCE
-    ${CMAKE_CURRNET_SOURCE_DIR}src/rendering/gl46/Renderer.cpp 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Renderer.cpp 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Shader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Texture.cpp)
@@ -22,7 +23,6 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/ModelLoader.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/asset/TextureLoader.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Application.hpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Input.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Log.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Helpers.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/core/Settings.hpp
@@ -34,6 +34,8 @@ set(ENGINE_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/MeshRenderer.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/TextureComponent.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ecs/components/Transform.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/input/InputKeycodes.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/input/InputManager.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/Arena.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/memory/ArenaAllocator.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rendering/Camera.hpp
@@ -53,9 +55,10 @@ set(ENGINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/ModelLoader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/TextureLoader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Application.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Input.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/Log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ecs/System.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/input/InputKeycodes.cpp 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/input/InputManager.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/Arena.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memory/ArenaAllocator.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/Camera.cpp
@@ -90,6 +93,7 @@ target_link_libraries(Engine PUBLIC
     assimp::assimp
     imgui::imgui
     OpenGL::GL
+    nlohmann_json::nlohmann_json
 )
 
 file(COPY "${CMAKE_SOURCE_DIR}/assets" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "trust me bro he's one hp (he was indeed not one hp)",
+    "onKey": "w",
+    "xaxisChange": 0.0,
+    "yaxisChange": 0.0,
+    "zaxisChange": 2.0
+  },
+  {
+    "name": "why does my tank back up slow JAGDTIGER PLEASE DON'T KILL ME PLEASEEEEE (the jagdtiger proceeded to turn the m36 gmc into a spacecraft)",
+    "onKey": "s",
+    "xaxisChange": 0.0,
+    "yaxisChange": 0.0,
+    "zaxisChange": -2.0
+  },
+  {
+    "name": "your moving like a liberal",
+    "onKey": "a",
+    "xaxisChange": -2.0,
+    "yaxisChange": 0.0,
+    "zaxisChange": 0.0
+  },
+  {
+    "name": "your moving like a conservative",
+    "onKey": "d",
+    "xaxisChange": 2.0,
+    "yaxisChange": 0.0,
+    "zaxisChange": 0.0
+  },
+  {
+    "name": "rise my child!",
+    "onKey": "space",
+    "xaxisChange": 0.0,
+    "yaxisChange": 3.0,
+    "zaxisChange": 0.0
+  },
+  {
+    "name": "the change in y value of a parabola representing barack obama kick a soccer ball with a restricted domain where the lowest x value is the x value of the max of the parabola",
+    "onKey": "shift",
+    "xaxisChange": 0.0,
+    "yaxisChange": -3.0,
+    "zaxisChange": 0.0
+  }
+]

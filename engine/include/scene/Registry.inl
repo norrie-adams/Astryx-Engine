@@ -48,7 +48,7 @@ void Registry::addComponent(Entity ent, T component) {
 template <typename T>
 void Registry::removeComponent(Entity ent) {
     uint32_t componentID = ComponentIDGenerator::getComponentID<T>();
-    if (ent < m_Allocator.m_Arenas[m_EntityMasks_StorageID].arena->size() && m_EntityMasks[ent].test(componentID)) {
+    if (ent < m_EntityCounter && m_EntityMasks[ent].test(componentID)) {
         m_EntityMasks[ent].reset(componentID);
         auto& pool = getPool<T>();
         pool.remove(ent);

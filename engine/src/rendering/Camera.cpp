@@ -12,8 +12,8 @@
 // - Generates view matrix using glm::lookAt
 // - Movement is frame-rate independent using deltaTime
 
-#include "core/Input.hpp"
 #include "rendering/Camera.hpp"
+#include "input/InputManager.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 // Starting Camera Position
@@ -33,7 +33,7 @@ Camera::Camera()
 glm::mat4 Camera::getViewMatrix() { return glm::lookAt(position, position + front, up); }
 
 // Polls input and applies transform
-void Camera::processInput(GLFWwindow* window, float deltaTime)
+void Camera::processInput(GLFWwindow* window, float deltaTime, ArenaID inputDataID, ArenaAllocator& allocator)
 {
    bool tabPressed = (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS);
 
@@ -48,18 +48,18 @@ void Camera::processInput(GLFWwindow* window, float deltaTime)
     }
 
     float speed = 5.0f * deltaTime;
-    if (Input::isKeyPressed(GLFW_KEY_W)) {
-        position += front * speed;
-    }
-    if (Input::isKeyPressed(GLFW_KEY_S)) {
-        position -= front * speed;
-    }
-    glm::vec3 right = glm::normalize(glm::cross(front, worldUp));
-    if (Input::isKeyPressed(GLFW_KEY_A)) {
-        position -= right * speed;
-    }
-    if (Input::isKeyPressed(GLFW_KEY_D)) {
-        position += right * speed;
+
+    auto configs = reinterpret_cast<InputData*>(allocator.m_Arenas[inputDataID].arena->data());
+    std::size_t count = allocator.m_Arenas[inputDataID].arena->offset() / sizeof(InputData);
+    
+    for (std::size_t i = 0; i < count; i++) {
+        const InputData& config = configs[i];
+        if (InputManager::isKeyPressed(config.key)) {
+            glm::vec3 right = glm::normalize(glm::cross(front, worldUp));
+            position += right * (config.xaxisChange * speed);
+            position += worldUp * (config.yaxisChange * speed);
+            position += front * (config.zaxisChange * speed);
+        };
     }
 }
 

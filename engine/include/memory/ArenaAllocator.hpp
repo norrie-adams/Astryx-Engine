@@ -5,6 +5,9 @@
 #include <memory>
 #include <utility>
 
+// High enough number that won't ever be reached, so invalid
+#define INVALID_ARENA_ID = 4294967295
+
 using ArenaID = uint32_t;
 
 enum class ArenaLifetime {
