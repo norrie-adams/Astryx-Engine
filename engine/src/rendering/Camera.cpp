@@ -33,7 +33,7 @@ Camera::Camera()
 glm::mat4 Camera::getViewMatrix() { return glm::lookAt(position, position + front, up); }
 
 // Polls input and applies transform
-void Camera::processInput(GLFWwindow* window, float deltaTime, InputData inputData)
+void Camera::processInput(GLFWwindow* window, float deltaTime, ArenaID inputDataID, ArenaAllocator& allocator)
 {
    bool tabPressed = (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS);
 
@@ -48,8 +48,18 @@ void Camera::processInput(GLFWwindow* window, float deltaTime, InputData inputDa
     }
 
     float speed = 5.0f * deltaTime;
-    if (InputManager::isKeyPressed(inputData.key)) {
-        
+
+    auto configs = reinterpret_cast<InputData*>(allocator.m_Arenas[inputDataID].arena->data());
+    std::size_t count = allocator.m_Arenas[inputDataID].arena->offset() / sizeof(InputData);
+    
+    for (std::size_t i = 0; i < count; i++) {
+        const InputData& config = configs[i];
+        if (InputManager::isKeyPressed(config.key)) {
+            glm::vec3 right = glm::normalize(glm::cross(front, worldUp));
+            position += right * (config.xaxisChange * speed);
+            position += worldUp * (config.yaxisChange * speed);
+            position += front * (config.zaxisChange * speed);
+        };
     }
 }
 

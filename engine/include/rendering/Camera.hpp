@@ -12,7 +12,7 @@ public:
 
     glm::mat4 getViewMatrix();
 
-    void processInput(GLFWwindow* window, float deltaTime, InputData inputData);
+    void processInput(GLFWwindow* window, float deltaTime, ArenaID inputDataID, ArenaAllocator& allocator);
     void processMouseMovement(float xoffset, float yoffset);
 
     glm::vec3 getPosition() const { return position; } 

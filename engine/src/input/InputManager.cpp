@@ -17,41 +17,49 @@ void from_json(const json& json, InputData& data) {
     }
 }
 
-InputData InputManager::parseUserInput() {
+void InputManager::parseUserInput() {
     std::ifstream input("assets/json/input.json");
     if (!input.is_open()) {
         Log::Error("Failed to open user input file");
-        return InputData{};
+        return;
     }
 
     json data = json::parse(input, nullptr, false);
     if (data.is_discarded() || !data.is_object()) {
         Log::Error("Invalid user input JSON Syntax");
-        return InputData{};
+        return;
     }
 
     try {
-        InputData result = data.get<InputData>();
+        for (const auto& item : data) {
+            if (!item.is_object() || !item.contains("onKey")) continue;
+
+            m_Allocator.push_back(sizeof(InputData), alignof(InputData), m_inputdataArenaID, InputData{
+                .name = item.value("name", "unamed"),
+                .key = item.value("onKey", -1), // -1 is GLFW_KEY_UNKNOWN
+                .xaxisChange = item.value("xaxisChange", 0.0f),
+                .yaxisChange = item.value("yaxisChange", 0.0f),
+                .zaxisChange = item.value("zaxisChange", 0.0f),
+            });
+        }
         Log::Info("Successfully Parsed User Input");
         Log::Info("Guys, this JSON guy is here again");
-        return result;
+        return;
     } catch (const json::exception& exception) {
         Log::Error(exception.what());
-        return InputData{};
+        return;
     }
 }
-
-bool InputManager::init(GLFWwindow* window) {
+ArenaID InputManager::init(GLFWwindow* window) {
     if (!window) {
-        Log::Error("There isn't a window to update input on");
-        return false;
+        Log::Fatal("There isn't a window to update input on");
     }
     glfwSetKeyCallback(window, keyCallback);
     m_KeyStates.reset();
 
     // 50 different input configurations, realistically won't need more
     m_inputdataArenaID = m_Allocator.createArena(sizeof(InputData) * maxInputConfigNum, ArenaLifetime::Scene);
-    return true;
+    return m_inputdataArenaID;
 }
 
 bool InputManager::isKeyPressed(int keycode) {

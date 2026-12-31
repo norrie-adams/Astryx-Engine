@@ -6,7 +6,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 
 if(ASTRYX_USE_OPENGL_46)
     set(RENDERING_BACKEND_SOURCE
-    ${CMAKE_CURRNET_SOURCE_DIR}/src/rendering/gl46/Renderer.cpp 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Renderer.cpp 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Shader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/gl46/Texture.cpp)
