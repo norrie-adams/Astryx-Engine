@@ -27,10 +27,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev mesa-utils xvfb
 
-      # Windows dependencies
-      - name: Setup MSVC Developer Environment
+      # Windows dependencies (MinGW-w64 + GCC)
+      - name: Setup MinGW-w64
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          path-type: inherit
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-cmake
 
       # Bootstrap vcpkg
       - name: Bootstrap vcpkg
@@ -39,33 +47,36 @@ jobs:
           doNotCache: true
           vcpkgGitCommitId: '5eea628fc266744d2c3d96dbb940c357b9f47b01'
 
-      # Disable MSYS2
-      - name: Disable MSYS2 pkgconf download on Windows
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          VCPKG_UNIX="$(cygpath -u "${VCPKG_ROOT}")"
-          printf 'function(vcpkg_fixup_pkgconfig)\nendfunction()\n' > "${VCPKG_UNIX}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
-          printf 'set(PKGCONFIG "" CACHE INTERNAL "")\n' > "${VCPKG_UNIX}/scripts/cmake/vcpkg_find_acquire_program(PKGCONFIG).cmake"
-          echo "Patched scripts under: ${VCPKG_UNIX}/scripts/cmake"
-          cat "${VCPKG_UNIX}/scripts/cmake/vcpkg_fixup_pkgconfig.cmake"
-
       # Compile Cache for Deps
       - name: Cache Compiled Dependencies
         uses: actions/cache@v4
         with:
           path: build/vcpkg_installed
-          key: ${{ runner.os }}-vcpkg-installed-${{ hashFiles('vcpkg.json', 'cmake/triplets/*.cmake') }}
+          key: ${{ runner.os }}-mingw-vcpkg-installed-${{ hashFiles('vcpkg.json', 'cmake/triplets/*.cmake') }}
 
-      # Configure CMake
-      - name: Configure CMake
+      # Configure CMake (Windows - MinGW)
+      - name: Configure CMake (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=gcc
+          -DCMAKE_CXX_COMPILER=g++
+          -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_OVERLAY_TRIPLETS="${GITHUB_WORKSPACE}/cmake/triplets"
+          -G Ninja
+
+      # Configure CMake (Linux)
+      - name: Configure CMake (Linux)
+        if: runner.os == 'Linux'
         shell: bash
         run: >
           cmake -B build
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
-          -DVCPKG_OVERLAY_TRIPLETS="${GITHUB_WORKSPACE}/cmake/triplets"
           -G Ninja
 
       # Building
