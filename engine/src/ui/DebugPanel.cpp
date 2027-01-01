@@ -58,7 +58,7 @@ void UIManager::drawDebugPanel() {
             .modelFilePath = std::string("assets/models/engine_cube.obj")
         });
         m_Registry->addComponent<TextureComponent>(cube, TextureComponent{
-            .textureFilePath = std::string("assets/textures/checkerboard.jpg")
+            .textureFilePath = std::string("assets/textures/checkerboard.png")
         });
         cubeCount++;
     };
