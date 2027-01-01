@@ -21,3 +21,19 @@ std::string Log::formatBytes(std::size_t bytes) {
     }
     return std::string(buffer);
 }
+
+void Log::processLogs() {
+    while (true) {
+        std::unique_lock<std::mutex> lock(m_mutex);
+        m_conditionVar.wait(lock, [this]() { return !m_logMessages.empty() || m_finishedProcessing; });
+
+        if (m_finishedProcessing && m_logMessages.empty()) {
+            break;
+        }
+
+        lock.unlock();
+        while (!m_logMessages.empty()) {
+            
+        }
+    }
+}
