@@ -22,6 +22,22 @@ std::string Log::formatBytes(std::size_t bytes) {
     return std::string(buffer);
 }
 
+// Used for gtest to allow us to work with queue and threads
+void Log::flush() {
+    auto& inst = getInstance();
+    while (true) {
+        {
+            std::lock_guard<std::mutex> lock(inst.m_mutex);
+            if (inst.m_logEntries.empty()) {
+                break; // Queue is now empty (worker has swapped it into localEntries)
+            }
+        }
+        std::this_thread::yield(); // Let the OS give CPU time to the worker thread
+    }
+    // Give the worker thread a moment to finish printing localEntries to std::cout
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+}
+
 void Log::processLogs() {
     while (true) {
         std::unique_lock<std::mutex> lock(m_mutex);
@@ -64,8 +80,8 @@ void Log::processLogs() {
                     break;
                 case LogLevel::Fatal:
                     breakStatusLine();
-                    std::cout << "\033[91m[FATAL] ";
-                    std::cout << entry.message << "\033[0m\n";
+                    std::cerr << "\033[91m[FATAL] ";
+                    std::cerr << entry.message << "\033[0m\n" << std::flush;
                     std::abort();
                     break;
             }

@@ -73,6 +73,7 @@ private:
 
 public: 
     static std::string formatBytes(std::size_t bytes);
+    static void flush();
 
     template<typename... Args>
     static void Status(Args... args) {
