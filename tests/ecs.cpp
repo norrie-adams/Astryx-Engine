@@ -92,6 +92,5 @@ TEST_F(ECSTests, QuerieEntites) {
     });
 
     int entites = 2;
-    // std::vector entites = testSystem->matchEntites<Transform>();
     EXPECT_EQ(entites, 2);
 }

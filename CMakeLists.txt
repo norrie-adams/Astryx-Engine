@@ -38,6 +38,9 @@ add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 target_link_libraries(glad PUBLIC OpenGL::GL)
 
+# Stop GLFW from including GLAD
+add_compile_definitions(GLFW_INCLUDE_NONE)
+
 if(MINGW)
     add_link_options(-static)
 endif()
