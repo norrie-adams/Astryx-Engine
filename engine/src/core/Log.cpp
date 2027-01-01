@@ -33,7 +33,37 @@ void Log::processLogs() {
 
         lock.unlock();
         while (!m_logMessages.empty()) {
-            
+            LogLevel level = m_logLevels.front();
+            switch (level) {
+                case LogLevel::Status:
+                    const auto now = std::chrono::steady_clock::now();
+
+                    if (now - s_lastStatusTime < std::chrono::seconds(1)) {
+                        return;
+                    }
+                    s_lastStatusTime = now;
+
+                    std::cout << "\r\033[36m[STATUS] ";
+                    (std::cout << m_logMessages.front()) << "\033[0m\033[K" << std::flush;
+                    s_inStatusLine = true;
+                case LogLevel::Info:
+                    breakStatusLine();
+                    std::cout << "\033[32m[INFO] ";
+                    std::cout << m_logMessages.front() << "\033[0m\n";
+                case LogLevel::Warn:
+                    breakStatusLine();
+                    std::cout << "\033[33m[WARN] ";
+                    std::cout << m_logMessages.front() << "\033[0m\n";
+                case LogLevel::Error:
+                    breakStatusLine();
+                    std::cout << "\033[31m[ERROR] ";
+                    std::cout << m_logMessages.front() << "\033[0m\n";
+                case LogLevel::Fatal:
+                    breakStatusLine();
+                    std::cout << "\033[91m[FATAL] ";
+                    std::cout << m_logMessages.front() << "\033[0m\n";
+                    std::abort();
+            }
         }
     }
 }

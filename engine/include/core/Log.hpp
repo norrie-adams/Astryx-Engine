@@ -24,6 +24,7 @@ private:
     std::jthread m_loggerThread;
     std::mutex m_mutex;
     std::queue<std::string> m_logMessages;
+    std::queue<LogLevel> m_logLevels;
     std::condition_variable m_conditionVar;
     bool m_finishedProcessing = false;
     void processLogs();
@@ -36,6 +37,7 @@ private:
         {
             std::lock_guard<std::mutex> lock(m_mutex);
             m_logMessages.push(outString.str());
+            m_logLevels.push(level);
         }
         m_conditionVar.notify_one();
     };
@@ -54,26 +56,26 @@ public:
 
     template<typename... Args>
     static void Status(Args... args) {
-        log(Status, args);
+        log(Status, args...);
     }
 
     template<typename... Args>
     static void Info(Args... args) {
-        log(Info, args);
+        log(Info, args...);
     }
 
     template<typename... Args> 
     static void Warn(Args... args) {
-        log(Warn, args);
+        log(Warn, args...);
     }
 
     template<typename... Args>
     static void Error(Args... args) {
-        log(Error, args);
+        log(Error, args...);
     }
 
     template<typename... Args>
     static void Fatal(Args... args) {
-        log(Fatal, args);
+        log(Fatal, args...);
     }
 };
