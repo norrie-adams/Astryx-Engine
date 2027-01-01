@@ -75,6 +75,10 @@ void main()
 
     // Diffuse
     vec3 norm = normalize(Normal);
+    if (!gl_FrontFacing) {
+        norm = -norm;
+    }
+
     vec3 lightDir = normalize(-light.direction);
 
     float diff = max(dot(norm, lightDir), 0.0);

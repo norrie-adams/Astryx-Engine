@@ -82,11 +82,15 @@ void main()
     };
 
     // Ambient
-    float ambientStrength = 0.15;
+    float ambientStrength = 0.25;
     vec3 ambient = ambientStrength * light.color;
 
     // Diffuse
     vec3 norm = normalize(Normal);
+    if (!gl_FrontFacing) {
+        norm = -norm;
+    }
+
     vec3 lightDir = normalize(-light.direction);
 
     float diff = max(dot(norm, lightDir), 0.0);
