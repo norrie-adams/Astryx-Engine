@@ -1,7 +1,7 @@
 #include "scene/Registry.hpp"
 #include "ecs/System.hpp"
 #include "core/Log.hpp"
-#include "stats/ecs/entites.hpp"
+#include "stats/ecs/entities.hpp"
 #include "memory/ArenaAllocator.hpp"
 #include <cstddef>
 #include <bitset>

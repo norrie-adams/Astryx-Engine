@@ -32,7 +32,7 @@
 #include "ui/UIManager.hpp"
 #include "scene/Registry.hpp"
 #include "asset/AssetManager.hpp"
-#include "stats/ecs/entites.hpp"
+#include "stats/ecs/Entities.hpp"
 
 // Globals
 std::shared_ptr<Registry> g_Registry = nullptr;

@@ -4,7 +4,7 @@
 #include "scene/Registry.hpp"
 #include "ecs/components/Components.hpp"
 #include "stats/renderer/RendererStats.hpp"
-#include "stats/ecs/entites.hpp"
+#include "stats/ecs/Entities.hpp"
 #include "core/Application.hpp"
 #include "glad/glad.h"
 #include "core/Log.hpp"
