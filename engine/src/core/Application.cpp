@@ -86,10 +86,12 @@ void Application::toggleInputMode(GLFWwindow* window) {
     if (g_Camera->isMenuOpen()) {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL); // UI
         io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     } else {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); // Game
         io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
-    };
+        io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;
+    }
 }
 
 Application::Application() : m_ArenaAllocator(), m_Renderer(m_ArenaAllocator) {}
