@@ -65,7 +65,7 @@ private:
         }
     }
 
-    [[noreturn]] void Log::fatalImpl(const std::string& message) {
+    [[noreturn]] void fatalImpl(const std::string& message) {
         breakStatusLine();
         std::cout << std::flush;
         std::cerr << "\033[91m[FATAL] " << message << "\033[0m\n" << std::flush;
