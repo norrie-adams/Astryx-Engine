@@ -40,10 +40,7 @@ TEST_F(LogTest, PrintErrorMessage) {
 
 TEST_F(LogTest, PrintFatalMessageAndAborts) {
     EXPECT_DEATH(
-        {
-            Log::Fatal("Unrecoverable OpenGL context loss: code ", -1);
-            std::this_thread::sleep_for(std::chrono::seconds(2));
-        },
-        testing::HasSubstr("[FATAL] Unrecoverable OpenGL context loss: code -1")
+        Log::Fatal("Unrecoverable OpenGL context loss: code ", -1),
+        "\\[FATAL\\] Unrecoverable OpenGL context loss: code -1"
     );
 }

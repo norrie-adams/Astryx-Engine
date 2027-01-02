@@ -65,6 +65,13 @@ private:
         }
     }
 
+    [[noreturn]] void Log::fatalImpl(const std::string& message) {
+        breakStatusLine();
+        std::cout << std::flush;
+        std::cerr << "\033[91m[FATAL] " << message << "\033[0m\n" << std::flush;
+        std::abort();
+    }
+
     std::mutex m_mutex;
     std::queue<LogEntry> m_logEntries;
     std::condition_variable m_conditionVar;
@@ -96,7 +103,9 @@ public:
     }
 
     template<typename... Args>
-    static void Fatal(Args... args) {
-        getInstance().log(LogLevel::Fatal, args...);
+    [[noreturn]] static void Fatal(Args&&... args) {
+        std::ostringstream outString;
+        (outString << ... << std::forward<Args>(args));
+        getInstance().fatalImpl(outString.str());
     }
 };

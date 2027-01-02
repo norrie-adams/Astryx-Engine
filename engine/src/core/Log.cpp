@@ -78,12 +78,6 @@ void Log::processLogs() {
                     std::cout << "\033[31m[ERROR] ";
                     std::cout << entry.message << "\033[0m\n";
                     break;
-                case LogLevel::Fatal:
-                    breakStatusLine();
-                    std::cerr << "\033[91m[FATAL] ";
-                    std::cerr << entry.message << "\033[0m\n" << std::flush;
-                    std::abort();
-                    break;
             }
             localEntries.pop();
         }
