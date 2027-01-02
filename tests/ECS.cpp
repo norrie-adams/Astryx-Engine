@@ -1,4 +1,4 @@
-#include "ecs.hpp"
+#include "ECS.hpp"
 #include "scene/Registry.hpp"
 #include "ecs/System.hpp"
 #include "ecs/components/Components.hpp"
